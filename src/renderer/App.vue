@@ -6,23 +6,16 @@
             </template>
         </el-empty>
         <template v-else>
-            <div
-                class="wrap"
-                :class="{ active: dragActive }"
-                @dragover.prevent="setDragState(true)"
-                @drop.prevent="(e:DragEvent) => dropFile(e, ossList, currentAccount.domain)"
-                @dragleave.prevent="setDragState(false)"
-            >
+            <div class="wrap" :class="{ active: dragActive }" @dragover.prevent="setDragState(true)"
+                @drop.prevent="(e: DragEvent) => dropFile(e, ossList, currentAccount.domain)"
+                @dragleave.prevent="setDragState(false)">
                 <div class="layer flex-center" @keyup="setDragState(false)">
                     <p class="tips">请将需要上传的文件拖拽至此</p>
                 </div>
                 <div class="flexalign-center">
                     <div class="sidebar flexpack-end">
-                        <el-tooltip content="设置">
-                            <el-icon :size="34" @click="settingVisible = true">
-                                <Setting />
-                            </el-icon>
-                        </el-tooltip>
+
+
                         <el-tooltip :content="downloading ? `下载中 ${downloadSummary.percent}%` : '上传与下载'">
                             <el-icon v-if="uploading" :size="34" @click="fileTransferVisible = true">
                                 <top class="animated up" />
@@ -34,9 +27,15 @@
                                 <sort />
                             </el-icon>
                         </el-tooltip>
-
+                        <el-tooltip content="设置">
+                            <el-icon :size="34" @click="settingVisible = true">
+                                <SettingIcon />
+                            </el-icon>
+                        </el-tooltip>
                         <el-tooltip content="用户管理">
-                            <el-icon :size="34" @click="manageVisible = true"><User /></el-icon>
+                            <el-icon :size="34" @click="manageVisible = true">
+                                <User />
+                            </el-icon>
                         </el-tooltip>
                     </div>
                     <div class="cont flexitem-1">
@@ -44,11 +43,9 @@
                         <div class="flexalign-center">
                             <div class="flexitem-1">
                                 <el-button type="primary" @click="createDirectory">创建目录</el-button>
-                                <el-dropdown
-                                    class="ml10"
+                                <el-dropdown class="ml10"
                                     @command="(cmd: BatchCommandKey) => batchCommand(cmd, selected)"
-                                    v-if="selected.length"
-                                >
+                                    v-if="selected.length">
                                     <el-button type="primary">
                                         <span>批量操作</span>
                                         <el-icon :size="14" class="dropdown-icon"><arrow-down /></el-icon>
@@ -57,43 +54,28 @@
                                         <el-dropdown-menu>
                                             <el-dropdown-item command="copy">批量复制地址</el-dropdown-item>
                                             <el-dropdown-item command="download">批量下载</el-dropdown-item>
-                                            <el-dropdown-item command="delete"
-                                                ><el-text type="danger">批量删除</el-text></el-dropdown-item
-                                            >
+                                            <el-dropdown-item command="delete"><el-text
+                                                    type="danger">批量删除</el-text></el-dropdown-item>
                                         </el-dropdown-menu>
                                     </template>
                                 </el-dropdown>
                             </div>
                         </div>
                         <div class="other-wrap">
-                            <el-table
-                                :data="list"
-                                v-loading="tableLoading"
-                                height="calc(100vh - 140px)"
-                                @selection-change="handleSelectionChange"
-                            >
-                                <el-table-column
-                                    type="selection"
-                                    :selectable="(row: ExtraTableItem) => row.type !== 'directory'"
-                                    width="35"
-                                />
+                            <el-table :data="list" v-loading="tableLoading" height="calc(100vh - 140px)"
+                                @selection-change="handleSelectionChange">
+                                <el-table-column type="selection"
+                                    :selectable="(row: ExtraTableItem) => row.type !== 'directory'" width="35" />
                                 <el-table-column label="名称">
                                     <template #default="scope">
                                         <div class="flexalign-center">
-                                            <el-icon
-                                                v-if="scope.row.type === 'directory'"
-                                                :size="16"
-                                                style="margin-right: 5px"
-                                            >
+                                            <el-icon v-if="scope.row.type === 'directory'" :size="16"
+                                                style="margin-right: 5px">
                                                 <folder />
                                             </el-icon>
                                             <file-type-icon :type="pathUtil.extname(scope.row.name)" v-else />
-                                            <span
-                                                class="file-name"
-                                                :class="{ active: activeIndex === scope.$index }"
-                                                @click="clickPath(scope.row)"
-                                                >{{ scope.row.name }}</span
-                                            >
+                                            <span class="file-name" :class="{ active: activeIndex === scope.$index }"
+                                                @click="clickPath(scope.row)">{{ scope.row.name }}</span>
                                         </div>
                                     </template>
                                 </el-table-column>
@@ -114,50 +96,24 @@
                                 </el-table-column>
                                 <el-table-column label="操作">
                                     <template #default="scope">
-                                        <el-link
-                                            type="primary"
-                                            underline="never"
-                                            @click="requestActions.copy(scope.row.url)"
-                                            >获取地址</el-link
-                                        >
-                                        <el-link
-                                            type="primary"
-                                            underline="never"
-                                            v-if="scope.row.type !== 'directory'"
-                                            @click="copyFile(scope.row)"
-                                            >复制文件</el-link
-                                        >
-                                        <el-link
-                                            type="primary"
-                                            underline="never"
-                                            class="mr10"
-                                            @click="downloadTargets(scope.row.path)"
-                                            >{{ scope.row.type === 'directory' ? '下载目录' : '下载' }}</el-link
-                                        >
-                                        <el-link
-                                            type="primary"
-                                            underline="never"
-                                            class="mr10"
-                                            style="margin-left: 0"
+                                        <el-link type="primary" underline="never"
+                                            @click="requestActions.copy(scope.row.url)">获取地址</el-link>
+                                        <el-link type="primary" underline="never" v-if="scope.row.type !== 'directory'"
+                                            @click="copyFile(scope.row)">复制文件</el-link>
+                                        <el-link type="primary" underline="never" class="mr10"
+                                            @click="downloadTargets(scope.row.path)">{{ scope.row.type === 'directory' ?
+                                            '下载目录' : '下载' }}</el-link>
+                                        <el-link type="primary" underline="never" class="mr10" style="margin-left: 0"
                                             v-if="isPic(scope.row) && !isNil(currentTemplate.id)"
-                                            @click="getStyle(scope.row, currentAccount.domain)"
-                                            >复制样式</el-link
-                                        >
+                                            @click="getStyle(scope.row, currentAccount.domain)">复制样式</el-link>
                                         <delete-confirm @confirm="deleteItem(scope.row)"></delete-confirm>
                                     </template>
                                 </el-table-column>
                             </el-table>
                             <div class="pagination-wrap">
-                                <ui-pagination
-                                    :current-page="currentPage"
-                                    :page-size="pageSize"
-                                    :page-sizes="pageSizes"
-                                    :has-prev="hasPrev"
-                                    :has-next="hasNext"
-                                    @prev="onPrev"
-                                    @next="onNext"
-                                    @update:page-size="setPageSize"
-                                />
+                                <ui-pagination :current-page="currentPage" :page-size="pageSize" :page-sizes="pageSizes"
+                                    :has-prev="hasPrev" :has-next="hasNext" @prev="onPrev" @next="onNext"
+                                    @update:page-size="setPageSize" />
                             </div>
                         </div>
                     </div>
@@ -180,7 +136,7 @@ import { ref, onBeforeMount, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
 import { isNil } from 'es-toolkit';
-import { Folder, ArrowDown, Setting, Sort, User, Top, Bottom } from '@element-plus/icons-vue';
+import { Folder, ArrowDown, Setting as SettingIcon, Sort, User, Top, Bottom } from '@element-plus/icons-vue';
 import AccountPane from '@/renderer/components/AccountPane.vue';
 import AddAccountDialog from '@/renderer/components/AddAccountDialog.vue';
 import Breadcrumb from '@/renderer/components/Breadcrumb.vue';
@@ -221,7 +177,7 @@ const { openPreview } = usePreview();
 const { ossList, getOSSList, setPageSize, tableLoading, currentPage, pageSize, pageSizes, hasNext, hasPrev } =
     useOSSStore();
 const { currentAccount, loadCurrentAccount, hasNoAccount } = useAccount();
-const {  fullPath, pop: popBreadcrumb, push: pushBreadcrumb, setPath } = useBreadcrumb();
+const { fullPath, pop: popBreadcrumb, push: pushBreadcrumb, setPath } = useBreadcrumb();
 const { getSetting, setting } = useSettingStore();
 const { currentTemplate, getCurrentTemplate } = useTemplate();
 const { dragActive, setDragState, dropFile, uploading } = useTransfer();
@@ -333,7 +289,7 @@ onBeforeMount(async () => {
             'upload-progress',
             ({ type }: { type: 'upload-finished' | 'uploading'; data: UploadListItem[] }) => {
                 if (type === 'upload-finished') {
-                // 上传完成，显示批量操作按钮
+                    // 上传完成，显示批量操作按钮
                     uploading.value = false;
                     ElMessage.success('上传成功');
                     getOSSList('reset');
@@ -431,6 +387,7 @@ const handleSwitchAccount = () => {
 </script>
 <style lang="scss" scoped>
 @use '@/renderer/styles/mixin.scss' as *;
+
 .sidebar {
     height: 100vh;
     width: 60px;
@@ -439,56 +396,68 @@ const handleSwitchAccount = () => {
     flex-direction: column;
     padding: 30px 0;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
     .el-icon {
         margin: 20px auto 0;
         cursor: pointer;
         padding: 8px;
         border-radius: 50%;
+
         &:hover {
             background: #e1e1e1;
         }
+
         &:first-child {
             margin-top: 0;
         }
     }
 }
+
 .cont {
     padding: 10px 10px 0;
     display: flex;
     flex-direction: column;
 }
+
 // .animated {
 //     &.up {}
 //     &.down {}
 // }
-.el-link + .el-link {
+.el-link+.el-link {
     margin-left: 10px;
 }
+
 .file-name {
     cursor: pointer;
+
     &:hover,
     &.active {
         color: #409eff;
     }
 }
+
 .other-wrap {
     flex: 1;
     overflow: auto;
     display: flex;
     flex-direction: column;
 }
+
 .pagination-wrap {
     padding: 10px 0;
     display: flex;
     justify-content: flex-end;
 }
+
 .dropdown-icon {
     margin-left: 5px;
     color: #fff;
 }
+
 .wrap {
     min-height: 100%;
     position: relative;
+
     &.active {
         .layer {
             display: flex;
@@ -500,6 +469,7 @@ const handleSwitchAccount = () => {
             z-index: 4;
             background: rgba(255, 255, 100, 0.7);
         }
+
         .tips {
             display: block;
             text-align: center;
@@ -507,10 +477,12 @@ const handleSwitchAccount = () => {
             font-weight: bold;
         }
     }
+
     .layer {
         display: none;
         pointer-events: none;
     }
+
     .tips {
         display: none;
     }

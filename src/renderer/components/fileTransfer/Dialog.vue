@@ -2,13 +2,13 @@
     <el-dialog v-model="visible" title="上传与下载" width="740px" @closed="onClosed">
         <el-tabs type="card" v-model="activeTab">
             <el-tab-pane label="上传管理" name="during-upload">
-                <file-upload @refresh="emit('refresh')" />
+                <file-upload @refresh="emit('refresh')" v-if="activeTab === 'during-upload'" />
             </el-tab-pane>
             <el-tab-pane label="下载管理" name="during-download">
-                <file-download />
+                <file-download v-if="activeTab === 'during-download'" />
             </el-tab-pane>
             <el-tab-pane label="上传历史" name="upload-history">
-                <upload-history @select="onHistorySelect" />
+                <upload-history v-if="activeTab === 'upload-history'" @select="onHistorySelect" />
             </el-tab-pane>
         </el-tabs>
 

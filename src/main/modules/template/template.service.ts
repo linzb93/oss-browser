@@ -41,7 +41,7 @@ export async function getDetail(id: number): Promise<Database['templates'][numbe
  */
 export async function add(obj: Database['templates'][number]): Promise<void> {
     const id = await sql((db) => db.defaultAppId);
-    await sql(id, async (db) => {
+    const isFirst = await sql(id, (db) => {
         if (!db.templates) {
             db.templates = [
                 {
@@ -50,23 +50,22 @@ export async function add(obj: Database['templates'][number]): Promise<void> {
                     id: 1,
                 },
             ];
-            await settingService.set({
-                ...await settingService.get(),
-                copyTemplateId: 1
-            });
-            return;
+            return true;
         }
         db.templates.push({
             name: obj.name,
             content: obj.content,
-            id: (() => {
-                if (!db.templates || !db.templates.length) {
-                    return 1;
-                }
-                return (db.templates as any[]).at(-1).id + 1;
-            })(),
+            id: (db.templates.at(-1)?.id ?? 0) + 1,
         });
+        return false;
     });
+    // 注意：不能在上面的 sql 回调内部调用 sql（会重入排队导致死锁），
+    // 所以这里在回调外部按需更新设置。
+    if (isFirst) {
+        await settingService.set({
+            copyTemplateId: 1,
+        });
+    }
 }
 
 /**
@@ -95,7 +94,7 @@ export async function edit(obj: Database['templates'][number]): Promise<void> {
 export async function remove({ id }: { id: number }): Promise<void> {
     const appId = await sql((db) => db.defaultAppId);
     await sql(appId, (db) => {
-        db.templates = db.templates.filter((item) => item.id !== id);
+        db.templates = (db.templates ?? []).filter((item) => item.id !== id);
     });
 }
 

@@ -24,7 +24,7 @@ const imgPreview = ref({
     /**
      * 预览弹窗的背景颜色
      */
-    bgColor: '#fff',
+    bgColor: '',
 });
 const textPreview = ref({
     visible: false,

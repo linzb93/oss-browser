@@ -13,7 +13,10 @@
             </el-table-column>
             <el-table-column label="图片">
                 <template #default="scope">
-                    <el-image class="preview" :src="`${currentAccount.domain}/${scope.row.path}`" fit="cover" />
+                    <el-image v-if="isPic({
+                        name: scope.row.path
+                    })" class="preview" :src="`${currentAccount.domain}/${scope.row.path}`" fit="cover" />
+                    <p v-else>-</p>
                 </template>
             </el-table-column>
         </el-table>
@@ -34,6 +37,8 @@ import { onMounted, ref } from 'vue';
 import { useAccount } from '@/renderer/hooks/service/useAccount';
 import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
 import type { HistoryItem } from '@/shared/types';
+import { isPic } from '@/renderer/utils/picture';
+
 const { currentAccount } = useAccount();
 import { getHistoryList, removeHistory } from '@/renderer/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
@@ -55,6 +60,8 @@ const getList = async () => {
     const result = await getHistoryList(pageQuery.value);
     totalCount.value = result.totalCount;
     list.value = result.list;
+    console.log(list.value);
+    console.log(currentAccount.value.domain);
 };
 /**
  * 选中某个上传记录，跳转

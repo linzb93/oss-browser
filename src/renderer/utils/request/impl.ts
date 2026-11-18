@@ -8,6 +8,7 @@ export async function request<T = any>(path: string, params?: any, options?: Opt
     if (options?.showLoading) {
         loading.open();
     }
+    console.log(path, params);
     const res = await window.ipcRenderer.invoke(path, JSON.stringify(params));
     if (options?.showLoading) {
         loading.close();

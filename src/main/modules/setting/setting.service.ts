@@ -37,7 +37,7 @@ export async function get(): Promise<Database['setting']> {
  * @param {Database['setting']} data - 要更新的设置数据
  * @returns {Promise<void>}
  */
-export async function set(data: Database['setting']): Promise<void> {
+export async function set(data: Partial<Database['setting']>): Promise<void> {
     const id = await sql((db) => db.defaultAppId);
     await sql(id, (db) => {
         db.setting = {

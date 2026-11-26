@@ -14,8 +14,6 @@
                 </div>
                 <div class="flexalign-center">
                     <div class="sidebar flexpack-end">
-
-
                         <el-tooltip :content="downloading ? `下载中 ${downloadSummary.percent}%` : '上传与下载'">
                             <el-icon v-if="uploading" :size="34" @click="fileTransferVisible = true">
                                 <top class="animated up" />
@@ -419,10 +417,39 @@ const handleSwitchAccount = () => {
     flex-direction: column;
 }
 
-// .animated {
-//     &.up {}
-//     &.down {}
-// }
+@keyframes infiniteUp {
+    from,
+    to {
+        transform: 0;
+    }
+    33% {
+        transform: translate(0, -100%);
+    }
+    66% {
+        transform: translate(0, 100%);
+    }
+}
+@keyframes infiniteDown {
+    from,
+    to {
+        transform: 0;
+    }
+    33% {
+        transform: translate(0, 100%);
+    }
+    66% {
+        transform: translate(0, -100%);
+    }
+}
+
+.animated {
+    &.up {
+        animation: infiniteUp 1.5s linear infinite;
+    }
+    &.down {
+        animation: infiniteDown 1.5s linear infinite;
+    }
+}
 .el-link+.el-link {
     margin-left: 10px;
 }

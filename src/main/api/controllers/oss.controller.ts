@@ -11,6 +11,7 @@ export const registerOssController = () => {
     ipcMain.handle('oss:get-buckets', (event, dataStr: string) => getBuckets(dataStr));
     ipcMain.handle('oss:download', (event, dataStr: string) => download(dataStr));
     ipcMain.handle('oss:copy', (event, dataStr: string) => copy(dataStr));
+    ipcMain.handle('oss:rename', (event, dataStr: string) => renameFile(dataStr));
     ipcMain.handle('oss:set-current-path', (event, dataStr: string) => setCurrentPath(dataStr));
     ipcMain.handle('oss:upload', (event, data: string) => upload(data));
     ipcMain.handle('oss:copy-online-file', (event, dataStr: string) => copyOnlineFile(dataStr));
@@ -48,6 +49,17 @@ const copy = (dataStr: string) => {
         path: string;
     };
     return formatResponse(() => ossService.setCopiedFile({ name: data.name, path: data.path }));
+};
+
+/**
+ * 重命名文件：服务端复制到新 key 后删除旧 key
+ */
+const renameFile = (dataStr: string) => {
+    const data = JSON.parse(dataStr) as {
+        source: string;
+        target: string;
+    };
+    return formatResponse(() => ossService.renameFile(data.source, data.target));
 };
 
 const setCurrentPath = (dataStr: string) => {

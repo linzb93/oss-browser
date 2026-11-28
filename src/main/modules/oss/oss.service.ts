@@ -96,6 +96,14 @@ export async function copyFile(sourcePath: string, targetPath: string): Promise<
     await currentApp.copyFile(sourcePath, targetPath);
 }
 /**
+ * 重命名文件：OSS 没有原生的重命名接口，由适配器用复制 + 删除实现
+ * @param sourcePath 源对象 key
+ * @param targetPath 目标对象 key
+ */
+export async function renameFile(sourcePath: string, targetPath: string): Promise<void> {
+    await currentApp.renameFile(sourcePath, targetPath);
+}
+/**
  * 判断对象是否存在
  * @param name 对象 key
  */

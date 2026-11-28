@@ -34,6 +34,17 @@ export const deleteItem = async (data: { paths: string }): Promise<any> => {
 };
 
 /**
+ * 重命名文件：服务端复制到新 key 后删除旧 key
+ * @param {object} params - 源对象与目标对象 key
+ * @param {string} params.source - 源对象 key
+ * @param {string} params.target - 目标对象 key
+ * @returns {Promise<void>}
+ */
+export const renameFile = (params: { source: string; target: string }): Promise<void> => {
+    return request('oss:rename', params, { showLoading: true });
+};
+
+/**
  * 获取OSS存储桶列表
  * @param {object} params - 查询参数
  * @param {string} params.region - 区域

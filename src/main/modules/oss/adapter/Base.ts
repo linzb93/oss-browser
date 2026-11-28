@@ -46,6 +46,12 @@ export default abstract class {
      */
     abstract copyFile(sourcePath: string, targetPath: string): Promise<void>;
     /**
+     * 重命名文件。OSS 没有原生的重命名接口，由适配器用复制 + 删除实现
+     * @param {string} sourcePath - 源对象 key
+     * @param {string} targetPath - 目标对象 key
+     */
+    abstract renameFile(sourcePath: string, targetPath: string): Promise<void>;
+    /**
      * 判断对象是否存在
      * @param {string} name - 对象 key
      */

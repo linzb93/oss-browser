@@ -96,8 +96,6 @@
                                     <template #default="scope">
                                         <el-link type="primary" underline="never"
                                             @click="requestActions.copy(scope.row.url)">获取地址</el-link>
-                                        <el-link type="primary" underline="never" v-if="scope.row.type !== 'directory'"
-                                            @click="copyFile(scope.row)">复制文件</el-link>
                                         <el-link type="primary" underline="never" class="mr10"
                                             @click="downloadTargets(scope.row.path)">{{ scope.row.type === 'directory' ?
                                             '下载目录' : '下载' }}</el-link>
@@ -105,6 +103,20 @@
                                             v-if="isPic(scope.row) && !isNil(currentTemplate.id)"
                                             @click="getStyle(scope.row, currentAccount.domain)">复制样式</el-link>
                                         <delete-confirm @confirm="deleteItem(scope.row)"></delete-confirm>
+                                        <el-dropdown v-if="scope.row.type !== 'directory'" class="ml10"
+                                            trigger="click"
+                                            @command="(cmd: RowCommandKey) => rowCommand(cmd, scope.row)">
+                                            <el-link type="primary" underline="never">
+                                                <span>更多</span>
+                                                <el-icon :size="14" class="link-dropdown-icon"><arrow-down /></el-icon>
+                                            </el-link>
+                                            <template #dropdown>
+                                                <el-dropdown-menu>
+                                                    <el-dropdown-item command="copy">复制文件</el-dropdown-item>
+                                                    <el-dropdown-item command="rename">重命名</el-dropdown-item>
+                                                </el-dropdown-menu>
+                                            </template>
+                                        </el-dropdown>
                                     </template>
                                 </el-table-column>
                             </el-table>
@@ -148,6 +160,7 @@ import PreviewDialog from '@/renderer/components/Preview.vue';
 import { handleMainPost } from '@/renderer/utils';
 import { getSize } from '@/renderer/utils/size';
 import pathUtil from '@/renderer/utils/path';
+import { restoreExtension } from '@/renderer/utils/name';
 import { isPic } from '@/renderer/utils/picture';
 import { addCollect, setHome, copyOnlineFile as apiCopyOnlineFile } from '@/renderer/api';
 import { useSettingStore } from '@/renderer/hooks/common/useSetting';
@@ -159,6 +172,7 @@ import {
     createDirectory,
     getStyle,
     copyFile,
+    renameFile,
 } from '@/renderer/hooks/service/useOSS';
 import { useAccount } from '@/renderer/hooks/service/useAccount';
 import { useTransfer } from '@/renderer/hooks/service/useTransfer';
@@ -191,24 +205,6 @@ const list = computed<ExtraTableItem[]>(() =>
         url: `${currentAccount.value.domain}/${item.path}`,
     })),
 );
-
-/**
- * 保证粘贴后文件名拓展名与原文件一致，若被修改则恢复并提示
- * @param {string} originName - 原文件名
- * @param {string} newName - 用户输入的新文件名
- * @returns {string} 修正后的文件名
- */
-const restoreExtension = (originName: string, newName: string) => {
-    const dotIndex = originName.lastIndexOf('.');
-    const ext = dotIndex > 0 ? originName.slice(dotIndex) : '';
-    const newDotIndex = newName.lastIndexOf('.');
-    const newExt = newDotIndex > 0 ? newName.slice(newDotIndex) : '';
-    if (newExt.toLowerCase() !== ext.toLowerCase()) {
-        ElMessage.warning(`拓展名不可修改，已自动恢复为「${ext || '无拓展名'}」`);
-        return ext ? `${newName.slice(0, newDotIndex)}${ext}` : newName;
-    }
-    return newName;
-};
 
 const fileTransferVisible = ref(false);
 const copyOnlineFileVisible = ref(false);
@@ -335,6 +331,21 @@ const selected = ref<ExtraTableItem[]>([]);
  */
 const handleSelectionChange = (selection: ExtraTableItem[]) => {
     selected.value = selection.filter((item) => item.type !== 'directory');
+};
+type RowCommandKey = 'copy' | 'rename';
+/**
+ * 执行表格行内「更多」下拉菜单的命令
+ * @param {RowCommandKey} command - 命令键
+ * @param {ExtraTableItem} row - 当前行数据
+ */
+const rowCommand = (command: RowCommandKey, row: ExtraTableItem) => {
+    if (command === 'copy') {
+        copyFile(row);
+        return;
+    }
+    if (command === 'rename') {
+        renameFile(row);
+    }
 };
 const clickPath = (item: ExtraTableItem) => {
     if (item.size > 0) {
@@ -479,6 +490,10 @@ const handleSwitchAccount = () => {
 .dropdown-icon {
     margin-left: 5px;
     color: #fff;
+}
+
+.link-dropdown-icon {
+    margin-left: 2px;
 }
 
 .wrap {

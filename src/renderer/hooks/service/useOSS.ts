@@ -4,11 +4,18 @@ import type { TableItem, ExtraTableItem } from '@/shared/types';
 import MsgBoxFileList from '@/renderer/components/FileList.vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import { requestActions, request } from '@/renderer/utils/request';
-import { getOSSList as apiGetOSSList, addDirectory, deleteItem as deleteItemApi, copyTemplate } from '@/renderer/api';
+import {
+    getOSSList as apiGetOSSList,
+    addDirectory,
+    deleteItem as deleteItemApi,
+    copyTemplate,
+    renameFile as apiRenameFile,
+} from '@/renderer/api';
 import { useBreadcrumb } from '../common/useBreadcrumb';
 import { downloadTargets } from './useDownload';
 import { scrollTo } from '@/renderer/utils/scroll-to';
 import { getSize } from '@/renderer/utils/size';
+import { restoreExtension } from '@/renderer/utils/name';
 
 const { fullPath } = useBreadcrumb();
 export type BatchCommandKey = 'download' | 'delete' | 'copy';
@@ -28,6 +35,8 @@ const pageSize = ref(DEFAULT_PAGE_SIZE);
 /** 分页尺寸档位 */
 const pageSizes = PAGE_SIZES;
 const loading = ref(true);
+/** 复制、重命名等文件操作只需要文件名与对象 key */
+type FileTarget = Pick<TableItem, 'name' | 'path'>;
 
 const toTableItem = (item: { name: string; type: string; size: number; lastModified?: string | number }) => {
     // 目录项的 type 是 'directory'，必须补上结尾的 /，下载时主进程才会按目录展开
@@ -158,14 +167,67 @@ export async function deleteItem(item: TableItem) {
 }
 /**
  * 复制文件（记录到剪贴板，供右键粘贴使用）
- * @param {TableItem} item - 列表项
+ * @param {FileTarget} item - 列表项
  */
-export const copyFile = async (item: TableItem) => {
+export const copyFile = async (item: FileTarget) => {
     await request('oss:copy', {
         name: item.name,
         path: item.path,
     });
     ElMessage.success('文件等待复制');
+};
+/**
+ * 重命名文件：先弹出输入框修改文件名，确认后再执行重命名
+ * OSS 没有原生的重命名接口，主进程会用「服务端复制 + 删除源对象」实现
+ * @param {FileTarget} item - 列表项
+ */
+export const renameFile = async (item: FileTarget) => {
+    let newName: string;
+    try {
+        const { value } = await ElMessageBox.prompt('请输入新的文件名', '重命名', {
+            inputValue: item.name,
+            confirmButtonText: '下一步',
+            cancelButtonText: '取消',
+            inputValidator: (input: string) => {
+                const name = input.trim();
+                if (!name) {
+                    return '请输入新的文件名';
+                }
+                if (name.includes('/')) {
+                    return '文件名不能包含 /';
+                }
+                return true;
+            },
+        });
+        newName = restoreExtension(item.name, value.trim());
+    } catch {
+        // 用户取消输入
+        return;
+    }
+    if (newName === item.name) {
+        ElMessage.warning('新文件名与原文件名相同');
+        return;
+    }
+    try {
+        await ElMessageBox.confirm(`确认将「${item.name}」重命名为「${newName}」？`, '确认重命名', {
+            confirmButtonText: '重命名',
+            cancelButtonText: '取消',
+            type: 'warning',
+        });
+    } catch {
+        // 用户取消确认
+        return;
+    }
+    try {
+        await apiRenameFile({
+            source: item.path,
+            target: `${fullPath.value}${newName}`,
+        });
+        ElMessage.success('重命名成功');
+        getOSSList('reset');
+    } catch (error) {
+        ElMessage.error((error as { message?: string } | null)?.message || '重命名失败');
+    }
 };
 /**
  * 创建目录

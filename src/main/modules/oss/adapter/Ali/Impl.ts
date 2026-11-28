@@ -186,6 +186,15 @@ export default class extends BaseOss {
         const { client } = this;
         await client.copy(targetPath, sourcePath);
     }
+    /**
+     * 重命名文件：先服务端复制到新 key，成功后再删除旧 key
+     * 复制失败时直接抛错，不会删除源文件
+     */
+    async renameFile(sourcePath: string, targetPath: string): Promise<void> {
+        const { client } = this;
+        await client.copy(targetPath, sourcePath);
+        await client.delete(sourcePath);
+    }
     async head(name: string): Promise<boolean> {
         const { client } = this;
         try {

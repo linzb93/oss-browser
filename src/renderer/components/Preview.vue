@@ -13,9 +13,9 @@
         </template>
         <template #footer>
             <div class="flexalign-center flexpack-end">
-                <el-button @click="changeBgColor">背景色替换</el-button>
-                <el-button type="primary" @click="requestActions.open('web', fileURL)">在浏览器打开</el-button>
-                <el-dropdown class="ml10">
+                <el-button @click="requestActions.open('web', fileURL)">在浏览器打开</el-button>
+                <el-button type="primary" @click="requestActions.copy(fileURL)">复制地址</el-button>
+                <el-dropdown class="ml10" @command="handleCommand">
                     <span class="curp">
                         更多功能
                         <el-icon class="ml5">
@@ -23,7 +23,8 @@
                         </el-icon>
                     </span>
                     <template #dropdown>
-                        <el-dropdown-item action="forceRefresh">强制刷新</el-dropdown-item>
+                        <el-dropdown-item command="forceRefresh">强制刷新</el-dropdown-item>
+                        <el-dropdown-item command="changeBgColor">背景色替换</el-dropdown-item>
                     </template>
                 </el-dropdown>
             </div>
@@ -74,6 +75,19 @@ const dialogTitle = computed(() => {
     }
     return '';
 });
+
+const handleCommand = (cmd: string) => {
+    switch(cmd) {
+        case 'forceRefresh':
+            imgPreview.value.url = `imgPreview.value.url?timeStamp=${Date.now()}`;
+            break;
+        case 'changeBgColor':
+            changeBgColor();
+            break;
+        default:
+            break;
+    }
+};
 </script>
 <style lang="scss" scoped>
 .center {

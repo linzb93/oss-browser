@@ -145,7 +145,7 @@
                                             <el-icon v-if="item.type === 'directory'" :size="50" color="#333">
                                                 <folder />
                                             </el-icon>
-                                            <file-type-icon v-else :type="pathUtil.extname(item.name)" />
+                                            <file-type-icon v-else :type="pathUtil.extname(item.name)" :size="40" />
                                         </div>
                                     </div>
                                     <span class="file-name pic-name"
@@ -581,11 +581,9 @@ const handleSwitchAccount = () => {
 }
 
 .pic-name {
+    @include textOverflow;
     margin-top: 8px;
     font-size: 12px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .pagination-wrap {

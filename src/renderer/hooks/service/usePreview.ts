@@ -1,4 +1,5 @@
 import { ref } from 'vue';
+import { ElLoading } from 'element-plus';
 
 const imgPreview = ref({
     /**
@@ -37,6 +38,10 @@ const textPreview = ref({
 const loadImage = (url: string) => {
     const img = new Image();
     img.src = url;
+    const loadingInstance = ElLoading.service({
+        text: '图片加载中',
+        fullscreen:true,
+    });
     img.onload = function () {
         const { width: imgWidth, height: imgHeight } = img;
         imgPreview.value.realWidth = imgWidth;
@@ -62,6 +67,8 @@ const loadImage = (url: string) => {
                 imgPreview.value.width = Math.max(400, imgWidth);
             }
         }
+        loadingInstance.close();
+        imgPreview.value.visible = true;
     };
 };
 /**
@@ -88,8 +95,10 @@ export const usePreview = () => {
          */
         openPreview(url: string) {
             imgPreview.value.url = url;
-            imgPreview.value.visible = true;
+            const image = new Image();
+            image.src = url;
             loadImage(url);
+            
         },
     };
 };

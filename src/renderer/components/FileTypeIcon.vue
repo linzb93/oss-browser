@@ -1,5 +1,5 @@
 <template>
-    <el-icon :size="16" style="margin-right: 5px">
+    <el-icon :size="size" style="margin-right: 5px">
         <component :is="map[getExtIcon(type)]" />
     </el-icon>
 </template>
@@ -28,6 +28,10 @@ import {
 } from './icons';
 const props = defineProps({
     type: String,
+    size: {
+        type: Number,
+        default: 16
+    }
 });
 const map = {
     app: App,

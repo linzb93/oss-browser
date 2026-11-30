@@ -57,11 +57,25 @@
                                         </el-dropdown-menu>
                                     </template>
                                 </el-dropdown>
+                                <div class="preview-switch">
+                                    <el-tooltip content="列表预览">
+                                        <el-icon :size="20" class="preview-icon"
+                                            :class="{ active: previewMode === 'list' }" @click="previewMode = 'list'">
+                                            <List />
+                                        </el-icon>
+                                    </el-tooltip>
+                                    <el-tooltip content="缩略图预览">
+                                        <el-icon :size="20" class="preview-icon"
+                                            :class="{ active: previewMode === 'pic' }" @click="previewMode = 'pic'">
+                                            <Picture />
+                                        </el-icon>
+                                    </el-tooltip>
+                                </div>
                             </div>
                         </div>
                         <div class="other-wrap">
-                            <el-table :data="list" v-loading="tableLoading" height="calc(100vh - 140px)"
-                                @selection-change="handleSelectionChange">
+                            <el-table v-if="previewMode === 'list'" :data="list" v-loading="tableLoading"
+                                height="calc(100vh - 140px)" @selection-change="handleSelectionChange">
                                 <el-table-column type="selection"
                                     :selectable="(row: ExtraTableItem) => row.type !== 'directory'" width="35" />
                                 <el-table-column label="名称">
@@ -120,6 +134,24 @@
                                     </template>
                                 </el-table-column>
                             </el-table>
+                            <div v-else v-loading="tableLoading" class="pic-wrap"
+                                style="height: calc(100vh - 140px)">
+                                <div v-for="(item, index) in list" :key="item.path" class="pic-item"
+                                    style="width: 200px; height: 200px" @click="clickPath(item)">
+                                    <div class="flex-center pic-content">
+                                        <img v-if="isPic(item)" :src="item.url" :alt="item.name" loading="lazy"
+                                            class="pic-img" />
+                                        <div v-else class="flex-center">
+                                            <el-icon v-if="item.type === 'directory'" :size="50" color="#333">
+                                                <folder />
+                                            </el-icon>
+                                            <file-type-icon v-else :type="pathUtil.extname(item.name)" />
+                                        </div>
+                                    </div>
+                                    <span class="file-name pic-name"
+                                        :class="{ active: activeIndex === index }">{{ item.name }}</span>
+                                </div>
+                            </div>
                             <div class="pagination-wrap">
                                 <ui-pagination :current-page="currentPage" :page-size="pageSize" :page-sizes="pageSizes"
                                     :has-prev="hasPrev" :has-next="hasNext" @prev="onPrev" @next="onNext"
@@ -146,7 +178,7 @@ import { ref, onBeforeMount, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
 import { isNil } from 'es-toolkit';
-import { Folder, ArrowDown, Setting as SettingIcon, Sort, User, Top, Bottom } from '@element-plus/icons-vue';
+import { Folder, ArrowDown, Setting as SettingIcon, Sort, User, Top, Bottom, List, Picture } from '@element-plus/icons-vue';
 import AccountPane from '@/renderer/components/AccountPane.vue';
 import AddAccountDialog from '@/renderer/components/AddAccountDialog.vue';
 import Breadcrumb from '@/renderer/components/Breadcrumb.vue';
@@ -323,6 +355,10 @@ const historyVisible = ref(false);
 const collectVisible = ref(false);
 const settingVisible = ref(false);
 const previewVisible = ref(false);
+/**
+ * 预览方式：list 为列表预览，pic 为缩略图预览
+ */
+const previewMode = ref<'list' | 'pic'>('list');
 
 const selected = ref<ExtraTableItem[]>([]);
 /**
@@ -479,6 +515,77 @@ const handleSwitchAccount = () => {
     overflow: auto;
     display: flex;
     flex-direction: column;
+}
+
+.preview-switch {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 10px;
+    vertical-align: middle;
+    height: 32px;
+    width: 90px;
+    border-radius: 16px;
+    background: #eee;
+
+    .preview-icon {
+        cursor: pointer;
+        border-radius: 16px;
+        color: #909399;
+        width: 50%;
+        height: 32px;
+
+        &:hover {
+            background: #e1e1e1;
+        }
+
+        &.active {
+            background: #409eff;
+            color: #fff;
+        }
+    }
+}
+
+.pic-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 16px;
+    padding: 10px 0;
+    overflow: auto;
+}
+
+.pic-item {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border: 1px solid #ebeef5;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+        border-color: #409eff;
+    }
+}
+
+.pic-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.pic-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.pic-name {
+    margin-top: 8px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .pagination-wrap {

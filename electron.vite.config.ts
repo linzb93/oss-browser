@@ -2,6 +2,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
 import { visualizer } from 'rollup-plugin-visualizer';
+import importToCDN from 'vite-plugin-cdn-import';
 import { defineConfig, type UserConfig } from 'electron-vite';
 
 /**
@@ -20,6 +21,22 @@ const DEV_SERVER_URL = `http://${DEV_SERVER_HOST}:${DEV_SERVER_PORT}/`;
 const alias = {
     '@': resolve(ROOT, 'src'),
 };
+
+/**
+ * 渲染进程使用的第三方运行时库。
+ *
+ * 这些库体积大、几乎不随业务代码变动，因此不参与每次 Vite 打包：
+ * - 构建时由 vite-plugin-cdn-import 把它们 external 成全局变量（Vue / ElementPlus）；
+ * - 构建结束后 scripts/build.mjs 会把 scripts/lib 下的文件复制到 dist/lib；
+ * - index.html 里注入的 <script> 会先加载它们，再执行渲染进程 bundle。
+ *
+ * path 相对于 dist 根目录，prodUrl 负责拼接成 `./lib/xxx.js`，
+ * 这样 Electron 用 file:// 加载 dist/index.html 时也能找到文件。
+ */
+const STATIC_LIBS = [
+    { name: 'vue', var: 'Vue', path: 'lib/vue.runtime.global.prod.js' },
+    { name: 'element-plus', var: 'ElementPlus', path: 'lib/element-plus.full.js' },
+];
 
 /**
  * 构建目标，由 scripts/build.mjs 通过环境变量传入：
@@ -106,6 +123,19 @@ export default defineConfig(({ command, mode }) => {
             clearScreen: false,
             plugins: [
                 vue(),
+                // 生产构建把 vue / element-plus 从 bundle 中剔除，改为引用
+                // dist/lib 下的本地文件（脚本标签由插件注入 index.html）。
+                // 开发模式（serve）不启用，仍由 Vite 正常预构建，热更新不受影响。
+                importToCDN({
+                    modules: STATIC_LIBS,
+                    prodUrl: './{path}',
+                    // 本地 file:// 加载，不需要 CORS 模式的 crossorigin 属性；
+                    // 追加到 </head> 前，确保 CSP meta 先于这些脚本生效。
+                    generateScriptTag: () => ({
+                        attrs: { crossorigin: false },
+                        injectTo: 'head',
+                    }),
+                }),
                 // 仅 `npm run report` 时生成体积分析报告
                 isReport &&
                     visualizer({

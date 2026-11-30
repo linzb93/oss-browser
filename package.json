@@ -17,7 +17,7 @@
     "build": "node scripts/build.mjs all && npm run build:app",
     "build:ui": "node scripts/build.mjs ui",
     "build:main": "node scripts/build.mjs main",
-    "build:app": "electron-builder --config electron-builder.config.ts --publish never",
+    "build:app": "node scripts/build-app.mjs",
     "report": "electron-vite build --mode report",
     "preview": "electron-vite preview",
     "check": "npm run vue-tsc && npm run lint:fix",
@@ -65,6 +65,7 @@
     "standard-version": "^9.5.0",
     "typescript": "^6.0.3",
     "vite": "^7.2.6",
+    "vite-plugin-cdn-import": "^1.0.1",
     "vitest": "^4.0.16",
     "vue": "^3.5.35",
     "vue-tsc": "^3.3.3"

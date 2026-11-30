@@ -45,6 +45,16 @@ npm run release      # standard-version 发版
 环境变量决定构建范围；`build:app` 只调用 electron-builder，且不传 `--win` / `--mac`，默认按**当前操作系统**
 生成安装包（Windows `.exe` / macOS `.dmg` / Linux `.AppImage`），因此两个平台使用同一条命令。
 
+`build:app` 实际入口是 `scripts/build-app.mjs`。electron-builder 26 会以 info 级别输出一条
+`duplicate dependency references dependencies=[...]`，列出依赖树里被去重合并的 package id；依赖多时这一行会
+很长，但只是去重信息。包装脚本把它折叠成一行汇总，其余日志原样输出；需要查看完整列表时执行：
+
+```bash
+BUILD_APP_VERBOSE=1 npm run build:app
+# 或
+npm run build:app -- --verbose
+```
+
 ## 3. 产物目录（**不要改动**）
 
 ```
@@ -54,7 +64,10 @@ npm run release      # standard-version 发版
 │ └─┬ preload
 │   └── index.mjs   > 预加载脚本
 ├─┬ dist
-│ └── index.html    > 渲染进程
+│ ├── index.html    > 渲染进程
+│ └─┬ lib           > 缓存的 vue / element-plus（构建后从 scripts/lib 复制）
+│   ├── vue.runtime.global.prod.js
+│   └── element-plus.full.js
 └─ release/<version>/ > electron-builder 的安装包输出
 ```
 
@@ -88,6 +101,24 @@ npm run release      # standard-version 发版
 - `root` 指向仓库根目录：`index.html` 与 `public/` 都在根目录，这点与 electron-vite 默认的 `src/renderer` 布局不同
 - 产物：`dist/`；`public/` 会被自动拷贝到 `dist/`
 - 插件：`@vitejs/plugin-vue`；模板/脚本用 `@` 别名指向 `src`（与 `tsconfig.json` 的 `paths` 一致）
+
+#### 4.3.1 缓存 Vue / Element Plus
+
+Vue 和 Element Plus 体积大且几乎不随业务代码变动，因此**不参与每次渲染进程打包**：
+
+- 两份 UMD 文件放在 `scripts/lib/`（`vue.runtime.global.prod.js`、`element-plus.full.js`）；
+  Vue 使用 runtime-only 生产构建，仓库没有运行时模板编译，SFC 模板在构建阶段已由 `@vitejs/plugin-vue` 编译
+- 构建时 `vite-plugin-cdn-import` 把 `vue`、`element-plus` external 成全局变量 `Vue`、`ElementPlus`，
+  并往 `dist/index.html` 注入指向 `./lib/...` 的 `<script>`；CSP 与 `crossorigin` 已按 Electron 的
+  `file://` 场景处理
+- 构建结束后 `scripts/build.mjs` 会把这两个文件复制到 `dist/lib/`，供 electron-builder 一并打进安装包
+- 只有 `npm run build` 和 `npm run build:ui` 会启用；`npm run dev` 仍由 Vite 正常预构建 Vue / Element Plus，
+  热更新不受影响
+- 升级这两个库时，直接替换 `scripts/lib/` 下的文件即可，无需改配置；文件名如需变化，同步修改
+  `electron.vite.config.ts` 与 `scripts/build.mjs` 里的 `STATIC_LIBS`
+
+> 这里缓存的只是 JS：Element Plus 的 CSS 仍由 `main.ts` 的 `import 'element-plus/dist/index.css'`
+> 打进 `dist/assets`。如果以后连 CSS 也要缓存，需要再放一份 `index.css` 并把引入方式改成 `<link>`。
 
 ## 5. 开发模式下的地址注入
 

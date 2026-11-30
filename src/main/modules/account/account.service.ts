@@ -1,14 +1,60 @@
-import { sql, createSqlFile } from '../../infra/sql';
+import {
+    getDataSource,
+    getDefaultAppId as readDefaultAppId,
+    setDefaultAppId as writeDefaultAppId,
+} from '../../infra/db';
+import { defaultSetting } from '../../infra/db/defaults';
+import { Account, Setting } from '../../infra/db/entities';
+import { getDefaultAppId as getMetaDefaultAppId, setDefaultAppId as setMetaDefaultAppId } from '../../infra/db/meta';
 import { Database } from '../../types/api';
 import { validate } from '@/main/modules/oss/oss.service';
 import * as ossService from '@/main/modules/oss/oss.service';
 import { accountEvents } from './events';
+
+/**
+ * 把数据库账号行转换成对外的账号结构。
+ * @param {Account} row - 账号行
+ * @returns {Database['accounts'][number]} 账号信息
+ */
+function toAccountItem(row: Account): Database['accounts'][number] {
+    return {
+        id: row.id,
+        platform: row.platform ?? undefined,
+        name: row.name ?? undefined,
+        domain: row.domain,
+        region: row.region,
+        accessKeyId: row.accessKeyId,
+        accessKeySecret: row.accessKeySecret,
+        bucket: row.bucket,
+    };
+}
+
+/**
+ * 把对外账号结构转换成可写入的字段。
+ * @param {Database['accounts'][number]} params - 账号信息
+ * @returns {Partial<Account>} 可写入账号行的字段
+ */
+function toAccountFields(params: Database['accounts'][number]): Partial<Account> {
+    return {
+        platform: params.platform ?? null,
+        name: params.name ?? null,
+        domain: params.domain ?? '',
+        region: params.region ?? '',
+        accessKeyId: params.accessKeyId ?? '',
+        accessKeySecret: params.accessKeySecret ?? '',
+        bucket: params.bucket ?? '',
+    };
+}
+
 /**
  * 读取所有账户信息列表
  * @returns {Promise<Database['accounts']>} 账户信息列表
  */
 export async function getList(): Promise<Database['accounts']> {
-    return await sql((db) => db.accounts);
+    const rows = await getDataSource().getRepository(Account).find({
+        order: { id: 'ASC' },
+    });
+    return rows.map(toAccountItem);
 }
 
 /**
@@ -17,13 +63,8 @@ export async function getList(): Promise<Database['accounts']> {
  * @returns {Promise<Database['accounts'][number] | undefined>} 匹配的账户信息，未找到则返回 undefined
  */
 export async function getItem(id: number): Promise<Database['accounts'][number] | undefined> {
-    return await sql((db) => {
-        if (!db.accounts) {
-            db.accounts = [];
-        }
-        const match = db.accounts.find((item) => item.id === id);
-        return match;
-    });
+    const row = await getDataSource().getRepository(Account).findOneBy({ id });
+    return row ? toAccountItem(row) : undefined;
 }
 
 /**
@@ -33,22 +74,26 @@ export async function getItem(id: number): Promise<Database['accounts'][number] 
  */
 export async function save(params: Database['accounts'][number]): Promise<void> {
     await validate(params);
-    await sql((db) => {
-        if (!db.accounts) {
-            db.accounts = [];
+    const dataSource = getDataSource();
+
+    await dataSource.transaction(async (manager) => {
+        const accountRepo = manager.getRepository(Account);
+        const fields = toAccountFields(params);
+
+        if (params.id) {
+            const existing = await accountRepo.findOneBy({ id: params.id });
+            if (existing) {
+                await accountRepo.update({ id: params.id }, fields);
+                return;
+            }
         }
-        const matchIndex = db.accounts.findIndex((account) => account.id === params.id);
-        if (matchIndex > -1) {
-            db.accounts[matchIndex] = params;
-        } else {
-            const nextId = (db.accounts.at(-1)?.id ?? 0) + 1;
-            db.accounts.push({
-                ...params,
-                id: nextId,
-            });
-            db.defaultAppId = nextId;
-            createSqlFile(nextId);
-        }
+
+        const created = await accountRepo.save(accountRepo.create(fields));
+        await manager.getRepository(Setting).save({
+            accountId: created.id,
+            ...defaultSetting,
+        });
+        await setMetaDefaultAppId(manager, created.id);
     });
 }
 
@@ -57,7 +102,7 @@ export async function save(params: Database['accounts'][number]): Promise<void> 
  * @returns {Promise<number>} 默认应用ID
  */
 export const getDefaultAppId = async (): Promise<number> => {
-    return await sql((db) => db.defaultAppId);
+    return await readDefaultAppId();
 };
 
 /**
@@ -66,9 +111,7 @@ export const getDefaultAppId = async (): Promise<number> => {
  * @returns {Promise<void>} 完成后不返回值
  */
 export const setDefaultAppId = async (id: number): Promise<void> => {
-    await sql((db) => {
-        db.defaultAppId = Number(id);
-    });
+    await writeDefaultAppId(Number(id));
     if (id) {
         await ossService.init();
     }
@@ -80,10 +123,13 @@ export const setDefaultAppId = async (id: number): Promise<void> => {
  * @returns {Promise<void>} 完成后不返回值
  */
 export const remove = async (id: number): Promise<void> => {
-    await sql((db) => {
-        const matchIndex = db.accounts.findIndex((account) => account.id === id);
-        if (matchIndex > -1) {
-            db.accounts.splice(matchIndex, 1);
+    const dataSource = getDataSource();
+    await dataSource.transaction(async (manager) => {
+        await manager.getRepository(Account).delete({ id });
+        // 删除的是当前默认账号时清空默认 ID，避免重启后指向不存在的账号。
+        const currentId = await getMetaDefaultAppId(manager);
+        if (currentId === id) {
+            await setMetaDefaultAppId(manager, 0);
         }
     });
 };
@@ -93,14 +139,20 @@ export const remove = async (id: number): Promise<void> => {
  * @returns {Promise<Database['accounts'][number]>} 当前默认账户
  */
 export const getCurrentAccount = async (): Promise<Database['accounts'][number]> => {
-    return (
-        (await sql((db) => db.accounts.find((item) => item.id === db.defaultAppId))) ||
-        ({} as Database['accounts'][number])
-    );
+    const id = await readDefaultAppId();
+    if (!id) {
+        return {} as Database['accounts'][number];
+    }
+    const row = await getDataSource().getRepository(Account).findOneBy({ id });
+    return row ? toAccountItem(row) : ({} as Database['accounts'][number]);
 };
+
+/**
+ * 设置当前账户（只切换默认账号，OSS 初始化由事件订阅完成）
+ * @param {Database['accounts'][number]} account - 账户信息
+ * @returns {Promise<void>} 完成后不返回值
+ */
 export const setCurrentAccount = async (account: Database['accounts'][number]): Promise<void> => {
-    await sql((db) => {
-        db.defaultAppId = account.id;
-    });
+    await writeDefaultAppId(account.id);
     accountEvents.emit('set-current');
 };

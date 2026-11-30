@@ -6,8 +6,8 @@
 
 ### 1.1 系统要求
 
-- Node.js: >= 20.0 (推荐 LTS 版本)
-- 包管理器: npm
+- Node.js: >= 22.13（`typeorm` 要求；推荐使用 `.nvmrc` 里的 22）
+- 包管理器: npm（仓库同时也带有 pnpm 配置）
 - 操作系统: macOS (推荐), Windows
 
 ### 1.2 安装依赖

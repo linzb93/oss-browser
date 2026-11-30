@@ -5,7 +5,7 @@ import bytes from 'bytes';
 import { AliOssClient } from '@/main/infra/ali-oss';
 import fs from 'fs-extra';
 import pMap from 'p-map';
-import { sql } from '@/main/infra/sql';
+import * as accountService from '@/main/modules/account/account.service';
 import BaseOss from '../Base';
 import * as utilService from '@/main/modules/util/util.service';
 import { commonDirPrefix, toParentDir, toRelativePath } from '@/main/modules/util/download';
@@ -61,13 +61,11 @@ export default class extends BaseOss {
         this.sizeBoundary = options.sizeBoundary;
     }
     async init() {
-        await sql((db) => {
-            const account = db.accounts.find((item) => item.id === db.defaultAppId);
-            if (!account) {
-                throw new Error('Account not found');
-            }
-            this.client = new AliOssClient(omit(account, ['id', 'platform', 'name']));
-        });
+        const account = await accountService.getCurrentAccount();
+        if (!account.id) {
+            throw new Error('Account not found');
+        }
+        this.client = new AliOssClient(omit(account, ['id', 'platform', 'name']));
     }
     async getFileList(data: {
         prefix: string;
@@ -310,8 +308,8 @@ export default class extends BaseOss {
      * @param paths oss 对象 key，多个用逗号分隔；目录以 / 结尾
      */
     async download(paths: string) {
-        const account = await sql((db) => db.accounts.find((item) => item.id === db.defaultAppId));
-        if (!account) {
+        const account = await accountService.getCurrentAccount();
+        if (!account.id) {
             throw new Error('Account not found');
         }
         const domain = account.domain.replace(/\/+$/, '');

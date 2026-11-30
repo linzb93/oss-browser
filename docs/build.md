@@ -85,6 +85,20 @@ npm run build:app -- --verbose
 - 因为 `package.json` 是 `"type": "module"`，electron-vite 会输出 **ESM**（Electron ≥ 28 支持）
 - `build.externalizeDeps: true`：第三方依赖保持 external，运行时从 `node_modules` 加载；
   electron-builder 会自动把 `dependencies` 收集进安装包
+- 主进程使用 Node >= 22.13（`typeorm` 要求）；原生模块 `better-sqlite3` 按 Electron ABI 安装
+
+#### 4.1.1 原生模块 better-sqlite3
+
+- `better-sqlite3` 是原生模块，Node 与 Electron 的 ABI 不同，必须为 Electron 重新构建/下载预编译包：
+  - `package.json` 的 `postinstall` 会执行 `electron-builder install-app-deps`；
+  - 手动重建：`npm run rebuild:electron`。
+- 打包时必须把 `.node` 解包：`electron-builder.config.ts` 已配置
+  `asarUnpack: ['**/node_modules/better-sqlite3/**']`。
+- 验证安装包时确认存在：
+  `Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node`。
+- pnpm 用户需要在 `pnpm-workspace.yaml` 的 `allowBuilds` 中允许 `better-sqlite3`。
+- 数据库文件位于 `<userData>/UserData/data.sqlite`，由 TypeORM Migration 自动建表；旧 JSON 数据
+  通过 `scripts/migrate-json-to-sqlite.py` 手动迁移，详见 `docs/designs/2026-11-30-json-to-sqlite.md`。
 
 ### 4.2 预加载脚本（preload）
 
@@ -203,10 +217,15 @@ VS Code：直接按 F5 选择 **Debug App**（`.vscode/launch.json` 的 compound
 ## 11. 迁移后建议的验证顺序
 
 ```bash
+# 使用 Node 22（.nvmrc）
 npm install
-npm run lint          # 检查规范与循环依赖
-npm run vue-tsc       # 类型检查
-npm run test          # 单元测试（当前仓库还没有测试用例）
-npm run dev           # 开发模式：窗口能正常加载 dev server，IPC 正常
-npm run build         # 完整构建并打包当前平台安装包，确认 preload / 主进程路径正常
+npm run lint          # 必须通过：dpdm 循环依赖 + ESLint
+npm run tsc           # 类型检查（建议）
+npm run dev           # 开发模式：窗口能正常加载，SQLite 初始化正常
+
+# 旧数据迁移（在目标机器上执行一次，先关闭应用）
+python3 scripts/migrate-json-to-sqlite.py
+# 再启动 4.0，确认账号 / 设置 / 收藏 / 模板 / 历史记录正常
+npm run build         # 完整构建并打包当前平台安装包，确认原生模块被解包
+```
 ```

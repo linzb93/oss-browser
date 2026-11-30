@@ -69,6 +69,8 @@ if (process.platform === 'darwin') {
 const config: Configuration = {
     appId: 'com.aliOSSBrowser',
     asar: true,
+    // better-sqlite3 是原生模块，.node 文件不能留在 asar 内，否则运行时无法 dlopen。
+    asarUnpack: ['**/node_modules/better-sqlite3/**'],
     productName: 'Ali OSS Browser',
     directories: {
         output: 'release/${version}',

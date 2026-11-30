@@ -21,7 +21,7 @@
 主进程负责底层操作和网络通信，是核心业务所在。
 
 - **OSS 业务逻辑抽象**：项目中深度依赖了 `ali-oss`。**绝不要在测试中连接真实的 OSS 桶**。你需要使用 Vitest 的 `vi.mock('ali-oss')` 拦截所有 SDK 调用。重点验证：文件列表分页拉取（处理 marker）、分片上传/下载的切片逻辑、断点续传状态计算，以及网络错误、权限拒绝时的异常抛出与重试机制。
-- **本地数据库操作**：项目使用了 `lowdb` 和 `fs-extra` 保存本地配置。在测试中，可以 Mock 文件系统，或将 lowdb 的适配器指向内存（Memory Adapter），以验证账号信息、偏好设置的增删改查逻辑是否正确。
+- **本地数据库操作**：项目使用 `TypeORM + better-sqlite3` 保存本地配置（`UserData/data.sqlite`）。在测试中，可以 Mock Repository/DataSource，或使用临时 SQLite 文件验证账号、设置、收藏、模板、历史记录的增删改查逻辑。注意 `better-sqlite3` 是原生模块，测试运行时需要与当前 Node ABI 匹配的绑定。
 - **IPC 通信监听 (ipcMain)**：主进程通过 IPC 接收前端指令。你需要 Mock `electron` 模块，伪造 `ipcMain.handle` 和 `ipcMain.on` 的触发事件，验证主进程是否正确分发了任务，并正确通过 `event.reply` 返回结果。
 
 ### 3. 渲染进程 (Renderer Process) 测试方向

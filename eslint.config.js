@@ -99,6 +99,8 @@ export default [
             'node_modules/**',
             'coverage/**',
             'public/**',
+            // 从 CDN 下载的 Vue / Element Plus 生产构建，不参与 lint
+            'scripts/lib/**',
             'docs/**',
             'checklist/**',
             '.vscode/**',

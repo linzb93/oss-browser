@@ -9,7 +9,7 @@
 - 记录最后一次登录的账号 ID，实现自动登录。
 
 ### 实现细节
-- **数据存储**：使用 `lowdb` 本地 JSON 文件存储账号列表。
+- **数据存储**：使用 `TypeORM + better-sqlite3` 存储在 `UserData/data.sqlite` 的 `account` 表中。
 - **主进程逻辑**：
   - `account.controller.ts`: 处理 IPC 请求，调用 Service。
   - `account.service.ts`: 负责增删改查逻辑。
@@ -54,7 +54,7 @@ class AliOSSAdapter extends BaseAdapter {
 - 管理应用级配置，如图片预览倍率、默认首页、复制模板 ID 等。
 
 ### 实现细节
-- 配置存储在本地 JSON 数据库中。
+- 配置存储在 SQLite 的 `setting` 表中，每个账号一行。
 - 前端通过 `useSetting` Hook 获取配置，并根据配置调整 UI（如是否显示图片缩略图）。
 
 ## 4. 收藏与历史 (Collect & History)
@@ -70,7 +70,7 @@ class AliOSSAdapter extends BaseAdapter {
   - History 模块监听事件并将记录写入数据库。
   - 前端支持分页查询历史记录。
 
-## 5. 模板与工作流 (Template & Workflow)
+## 5. 模板 (Template)
 
 ### 模板模块 (Template)
 - **痛点**：运营人员上传图片后，往往需要拼接成特定的 HTML/Markdown 格式。
@@ -78,9 +78,6 @@ class AliOSSAdapter extends BaseAdapter {
 - **实现**：
   - 前端提供模板编辑器 (`TemplateEditor.vue`)。
   - 复制时，主进程根据选中的模板 ID，用当前文件信息替换模板变量，生成最终字符串并写入剪贴板。
-
-### 工作流模块 (Workflow)
-- **功能**：支持上传后的自动化处理（如自动重命名、自动归档等，目前处于基础阶段）。
 
 ## 6. 前端业务模块 (Views)
 

@@ -19,7 +19,7 @@
 sequenceDiagram
     participant Client as 调用方
     participant Service as Collect Service
-    participant DB as Database (Lowdb/SQL)
+    participant DB as SQLite (TypeORM)
 
     Client->>Service: 调用 add(path)
     Service->>DB: 查询当前默认 App ID

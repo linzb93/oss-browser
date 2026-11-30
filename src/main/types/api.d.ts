@@ -72,11 +72,4 @@ export interface Database {
         createTime: string;
         id: string;
     }[];
-    workflow: {
-        id: number;
-        name: string;
-        nameType: 'index' | 'uid' | 'originName';
-        templateContent: string;
-        templateType: 'plainText' | 'json';
-    }[];
 }

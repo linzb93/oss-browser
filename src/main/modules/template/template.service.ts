@@ -1,6 +1,8 @@
 import { omit } from 'es-toolkit';
+import { getDataSource, getDefaultAppId } from '../../infra/db';
+import { defaultSetting } from '../../infra/db/defaults';
+import { Setting, Template } from '../../infra/db/entities';
 import { Database } from '../../types/api';
-import { sql } from '../../infra/sql';
 import * as settingService from '../setting/setting.service';
 import * as utilService from '../util/util.service';
 
@@ -9,13 +11,17 @@ import * as utilService from '../util/util.service';
  * @returns {Promise<Omit<Database['templates'][number], 'content'>[]>} 模板列表
  */
 export async function getList(): Promise<Omit<Database['templates'][number], 'content'>[]> {
-    const id = await sql((db) => db.defaultAppId);
-    return await sql(id, (db) => {
-        if (!db.templates) {
-            return [];
-        }
-        return db.templates.map((item) => omit(item, ['content']));
+    const accountId = await getDefaultAppId();
+    if (!accountId) {
+        return [];
+    }
+
+    const rows = await getDataSource().getRepository(Template).find({
+        where: { accountId },
+        order: { position: 'ASC', id: 'ASC' },
+        select: { id: true, name: true },
     });
+    return rows.map((row) => omit(row, ['content', 'accountId', 'position']));
 }
 
 /**
@@ -24,14 +30,20 @@ export async function getList(): Promise<Omit<Database['templates'][number], 'co
  * @returns {Promise<Database['templates'][number] | null>} 匹配的模板信息，未找到返回 null
  */
 export async function getDetail(id: number): Promise<Database['templates'][number] | null> {
-    const appId = await sql((db) => db.defaultAppId);
-    return await sql(appId, (db) => {
-        if (!db.templates) {
-            return null;
-        }
-        const match = db.templates.find((item) => item.id === id);
-        return match || null;
-    });
+    const accountId = await getDefaultAppId();
+    if (!accountId) {
+        return null;
+    }
+
+    const row = await getDataSource().getRepository(Template).findOneBy({ accountId, id });
+    if (!row) {
+        return null;
+    }
+    return {
+        id: row.id,
+        name: row.name,
+        content: row.content,
+    };
 }
 
 /**
@@ -40,32 +52,46 @@ export async function getDetail(id: number): Promise<Database['templates'][numbe
  * @returns {Promise<void>} 完成后不返回值
  */
 export async function add(obj: Database['templates'][number]): Promise<void> {
-    const id = await sql((db) => db.defaultAppId);
-    const isFirst = await sql(id, (db) => {
-        if (!db.templates) {
-            db.templates = [
-                {
-                    name: obj.name,
-                    content: obj.content,
-                    id: 1,
-                },
-            ];
-            return true;
-        }
-        db.templates.push({
+    const accountId = await getDefaultAppId();
+    if (!accountId) {
+        throw new Error('当前没有选中的账号');
+    }
+
+    const dataSource = getDataSource();
+    await dataSource.transaction(async (manager) => {
+        const templateRepo = manager.getRepository(Template);
+        const lastTemplate = await templateRepo.findOne({
+            where: { accountId },
+            order: { id: 'DESC' },
+        });
+        const lastPosition = await templateRepo.findOne({
+            where: { accountId },
+            order: { position: 'DESC' },
+        });
+        const count = await templateRepo.count({ where: { accountId } });
+
+        const nextId = (lastTemplate?.id ?? 0) + 1;
+        await templateRepo.insert({
+            accountId,
+            id: nextId,
             name: obj.name,
             content: obj.content,
-            id: (db.templates.at(-1)?.id ?? 0) + 1,
+            position: (lastPosition?.position ?? -1) + 1,
         });
-        return false;
+
+        // 注意：必须在同一个事务里更新 setting，不能调用 settingService.set()，
+        // 否则会在这个事务内部再开一个事务。
+        if (count === 0) {
+            const settingRepo = manager.getRepository(Setting);
+            const setting = await settingRepo.findOneBy({ accountId });
+            await settingRepo.save({
+                ...defaultSetting,
+                ...(setting ?? {}),
+                accountId,
+                copyTemplateId: nextId,
+            });
+        }
     });
-    // 注意：不能在上面的 sql 回调内部调用 sql（会重入排队导致死锁），
-    // 所以这里在回调外部按需更新设置。
-    if (isFirst) {
-        await settingService.set({
-            copyTemplateId: 1,
-        });
-    }
 }
 
 /**
@@ -74,15 +100,15 @@ export async function add(obj: Database['templates'][number]): Promise<void> {
  * @returns {Promise<void>} 完成后不返回值
  */
 export async function edit(obj: Database['templates'][number]): Promise<void> {
-    const id = await sql((db) => db.defaultAppId);
-    await sql(id, (db) => {
-        const match = db.templates.find((item) => item.id === obj.id);
-        if (!match) {
-            return;
-        }
-        match.name = obj.name;
-        match.content = obj.content;
-    });
+    const accountId = await getDefaultAppId();
+    if (!accountId) {
+        throw new Error('当前没有选中的账号');
+    }
+
+    await getDataSource().getRepository(Template).update(
+        { accountId, id: obj.id },
+        { name: obj.name, content: obj.content },
+    );
 }
 
 /**
@@ -92,10 +118,12 @@ export async function edit(obj: Database['templates'][number]): Promise<void> {
  * @returns {Promise<void>} 完成后不返回值
  */
 export async function remove({ id }: { id: number }): Promise<void> {
-    const appId = await sql((db) => db.defaultAppId);
-    await sql(appId, (db) => {
-        db.templates = (db.templates ?? []).filter((item) => item.id !== id);
-    });
+    const accountId = await getDefaultAppId();
+    if (!accountId) {
+        throw new Error('当前没有选中的账号');
+    }
+
+    await getDataSource().getRepository(Template).delete({ accountId, id });
 }
 
 /**
@@ -106,7 +134,7 @@ export async function remove({ id }: { id: number }): Promise<void> {
  * @param {string} data.url - 链接地址
  * @returns {Promise<void>} 完成后不返回值
  */
-export async function copy(data: { width: number; height: number; url: string }) {
+export async function copy(data: { width: number; height: number; url: string }): Promise<void> {
     const userSetting = await settingService.get();
     const templateObj = await getDetail(userSetting.copyTemplateId);
     if (!templateObj) {

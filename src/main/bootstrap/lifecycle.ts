@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, dialog } from 'electron';
 import { join } from 'node:path';
 import unhandled from 'electron-unhandled';
 import { setWindow } from '@/main/modules/window/window.service';
@@ -8,6 +8,7 @@ import * as historyService from '../modules/history/history.service';
 import * as ossService from '@/main/modules/oss/oss.service';
 import AliOSS from '../modules/oss/adapter/Ali/Impl';
 import { registerApi } from '../api/index';
+import { closeDatabase, initDatabase } from '@/main/infra/db';
 import { __dirname, RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/main/shared/constants/path';
 
 let win: BrowserWindow;
@@ -15,10 +16,19 @@ let win: BrowserWindow;
 const preload = join(__dirname, '../preload/index.mjs');
 const indexHtml = join(RENDERER_DIST, 'index.html');
 export function createApp() {
-    app.whenReady().then(() => {
+    app.whenReady().then(async () => {
+        try {
+            await initDatabase();
+        } catch (error) {
+            console.error('[db] 初始化失败', error);
+            dialog.showErrorBox('数据库初始化失败', (error as Error).message || String(error));
+            app.quit();
+            return;
+        }
+
         historyService.init();
         ossService.add(AliOSS);
-        ossService.init();
+        initOssService();
         createWindow();
         setWindow(win);
         createMenu(win);
@@ -26,6 +36,12 @@ export function createApp() {
         registerApi();
     });
     setting();
+}
+/**
+ * 初始化当前 OSS 适配器；失败只记录日志，不阻塞窗口创建。
+ */
+function initOssService() {
+    ossService.init().catch(console.error);
 }
 function setting() {
     unhandled();
@@ -39,6 +55,9 @@ function setting() {
     }
     app.on('window-all-closed', () => {
         app.quit();
+    });
+    app.on('before-quit', () => {
+        closeDatabase().catch(console.error);
     });
 }
 async function createWindow() {

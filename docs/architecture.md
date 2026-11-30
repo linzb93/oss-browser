@@ -23,7 +23,7 @@
 | **代码规范**  | ESLint 9 (flat)    | @stylistic + typescript-eslint + eslint-plugin-vue |
 | **测试框架**  | Vitest             | 单元测试（node / jsdom）     |
 | **OSS SDK**   | ali-oss            | 阿里云 OSS 官方 SDK          |
-| **本地存储**  | lowdb / fs-extra   | 轻量级 JSON 数据库与文件操作 |
+| **本地存储**  | TypeORM + better-sqlite3 | SQLite 数据库（`UserData/data.sqlite`） |
 
 ## 3. 运行时架构
 

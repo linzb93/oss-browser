@@ -8,7 +8,7 @@ export const windowManager = {
         const indexHtml = join(RENDERER_DIST, 'index.html');
         const preload = join(__dirname, '../preload/index.mjs');
         mainWindow = new BrowserWindow({
-            title: 'Ali OSS Browser',
+            title: 'OSS Browser',
             webPreferences: {
                 spellcheck: false,
                 preload,

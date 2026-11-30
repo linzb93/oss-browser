@@ -43,7 +43,7 @@ function setting() {
 }
 async function createWindow() {
     win = new BrowserWindow({
-        title: 'Ali OSS Browser',
+        title: 'OSS Browser',
         webPreferences: {
             spellcheck: false,
             preload,

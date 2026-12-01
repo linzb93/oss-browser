@@ -3,6 +3,7 @@ import { DataSource } from 'typeorm';
 import { dbPath, root } from '../../shared/constants/path';
 import { AppMeta, Account, CollectItem, History, Setting, Template } from './entities';
 import { getDefaultAppId as getDefaultAppIdFromMeta, setDefaultAppId as setDefaultAppIdFromMeta } from './meta';
+import { ensureBaseSchema } from './schema';
 
 let dataSource: DataSource | null = null;
 let initPromise: Promise<void> | null = null;
@@ -46,6 +47,8 @@ async function doInitDatabase(): Promise<void> {
 
     try {
         await dataSource.initialize();
+        // 新装机器 / 删库后是空库，TypeORM（synchronize: false）不会建表，这里兜底建出基础结构
+        await ensureBaseSchema(dataSource);
     } catch (error) {
         await dataSource.destroy().catch(() => undefined);
         dataSource = null;

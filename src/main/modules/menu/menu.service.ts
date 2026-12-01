@@ -2,7 +2,7 @@ import { app, shell, type BrowserWindow, Menu, dialog } from 'electron';
 import { root } from '../../shared/constants/path';
 import { postRenderer } from '../window/window.service';
 
-export default (_: BrowserWindow) => {
+export default (win: BrowserWindow) => {
     const menu = Menu.buildFromTemplate([
         {
             label: '应用',
@@ -77,6 +77,12 @@ export default (_: BrowserWindow) => {
                         postRenderer('copy-style');
                     },
                 },
+                {
+                    label: '刷新应用',
+                    click: () => {
+                        win.webContents.reload();
+                    },
+                },
                 { type: 'separator' },
                 { role: 'quit' },
             ],
@@ -90,8 +96,14 @@ export default (_: BrowserWindow) => {
                         shell.openPath(root);
                     },
                 },
-                { role: 'copy' },
-                { role: 'paste' },
+                {
+                    label: '开发者工具',
+                    click: () => {
+                        win.webContents.openDevTools();
+                    },
+                },
+                { role: 'copy', visible: false, },
+                { role: 'paste', visible: false, },
             ],
         },
     ]);

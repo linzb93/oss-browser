@@ -32,6 +32,7 @@ const args = [
 
 const child = spawn(process.execPath, args, {
     stdio: verbose ? 'inherit' : ['inherit', 'pipe', 'pipe'],
+    env: { FORCE_COLOR: "3" },
 });
 
 let folded = 0;

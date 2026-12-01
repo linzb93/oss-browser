@@ -59,12 +59,6 @@ export default (win: BrowserWindow) => {
                 },
             },
             {
-                label: '刷新应用',
-                click: () => {
-                    win.webContents.reload();
-                },
-            },
-            {
                 label: '刷新页面',
                 click() {
                     postRenderer('reload');
@@ -80,12 +74,6 @@ export default (win: BrowserWindow) => {
                 label: '设为首页',
                 click() {
                     postRenderer('set-index');
-                },
-            },
-            {
-                label: '开发者工具',
-                click: () => {
-                    win.webContents.openDevTools();
                 },
             },
         ]);

@@ -1,0 +1,97 @@
+import { type DataSource } from 'typeorm';
+
+/**
+ * 基础表结构：应用启动时保证这些表存在（新装机器 / 删库后重建用）。
+ *
+ * 背景：
+ * - `synchronize: false`，TypeORM 不会自动建表；
+ * - 打包安装到新电脑后不会执行 git 钩子，所以建表必须由应用自己完成；
+ * - 所有语句都是 `IF NOT EXISTS`，对已有数据库是空操作，重复执行安全。
+ *
+ * 与迁移脚本的关系：
+ * - 这里只负责「首次建出完整的基础结构」，后续的加列 / 改数据仍然走
+ *   `scripts/db-migrations/` 下的 python 脚本（见 .agents/skills/db-migration-python）；
+ * - `scripts/db-migrations/20261201-180000-init-schema.py` 是本文件的快照，
+ *   改这里的基础结构时要同步改那份脚本（迁移脚本是历史记录，一般不需要动）。
+ */
+export const BASE_SCHEMA_STATEMENTS: readonly string[] = [
+    `CREATE TABLE IF NOT EXISTS "account" (
+        "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        "platform" integer,
+        "name" text,
+        "domain" text NOT NULL DEFAULT '',
+        "region" text NOT NULL DEFAULT '',
+        "access_key_id" text NOT NULL DEFAULT '',
+        "access_key_secret" text NOT NULL DEFAULT '',
+        "bucket" text NOT NULL DEFAULT ''
+    )`,
+
+    `CREATE TABLE IF NOT EXISTS "app_meta" (
+        "key" text PRIMARY KEY NOT NULL,
+        "value" text NOT NULL DEFAULT ''
+    )`,
+
+    `CREATE TABLE IF NOT EXISTS "setting" (
+        "account_id" integer PRIMARY KEY NOT NULL,
+        "pixel" integer NOT NULL DEFAULT 1,
+        "preview_type" integer NOT NULL DEFAULT 1,
+        "home_path" text NOT NULL DEFAULT '',
+        "copy_template_id" integer NOT NULL DEFAULT 0,
+        "copy_workflow_id" integer NOT NULL DEFAULT 0,
+        "delete_source_file" integer NOT NULL DEFAULT 0,
+        "ask_delete_source_file" integer NOT NULL DEFAULT 1,
+        CONSTRAINT "fk_setting_account" FOREIGN KEY ("account_id")
+            REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+    )`,
+
+    `CREATE TABLE IF NOT EXISTS "collect" (
+        "account_id" integer NOT NULL,
+        "id" text NOT NULL,
+        "name" text NOT NULL DEFAULT '',
+        "path" text NOT NULL DEFAULT '',
+        "position" integer NOT NULL DEFAULT 0,
+        PRIMARY KEY ("account_id", "id"),
+        CONSTRAINT "fk_collect_account" FOREIGN KEY ("account_id")
+            REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+    )`,
+
+    `CREATE TABLE IF NOT EXISTS "template" (
+        "account_id" integer NOT NULL,
+        "id" integer NOT NULL,
+        "name" text NOT NULL DEFAULT '',
+        "content" text NOT NULL DEFAULT '',
+        "position" integer NOT NULL DEFAULT 0,
+        PRIMARY KEY ("account_id", "id"),
+        CONSTRAINT "fk_template_account" FOREIGN KEY ("account_id")
+            REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+    )`,
+
+    `CREATE TABLE IF NOT EXISTS "history" (
+        "seq" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        "account_id" integer NOT NULL,
+        "id" text NOT NULL,
+        "path" text NOT NULL DEFAULT '',
+        "create_time" text NOT NULL DEFAULT '',
+        CONSTRAINT "uq_history_account_id" UNIQUE ("account_id", "id"),
+        CONSTRAINT "fk_history_account" FOREIGN KEY ("account_id")
+            REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
+    )`,
+
+    'CREATE INDEX IF NOT EXISTS "idx_collect_account_position" ON "collect" ("account_id", "position")',
+    'CREATE INDEX IF NOT EXISTS "idx_template_account_position" ON "template" ("account_id", "position")',
+    'CREATE INDEX IF NOT EXISTS "idx_history_account_seq" ON "history" ("account_id", "seq")',
+    'CREATE INDEX IF NOT EXISTS "idx_history_account_path" ON "history" ("account_id", "path")',
+];
+
+/**
+ * 逐条执行基础建表语句。
+ *
+ * 全部是 `IF NOT EXISTS`，已有数据库上等价于空操作。
+ * @param {DataSource} dataSource - 已初始化的 TypeORM 数据源
+ * @returns {Promise<void>}
+ */
+export async function ensureBaseSchema(dataSource: DataSource): Promise<void> {
+    for (const sql of BASE_SCHEMA_STATEMENTS) {
+        await dataSource.query(sql);
+    }
+}

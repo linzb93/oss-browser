@@ -108,34 +108,38 @@
                                 </el-table-column>
                                 <el-table-column label="操作">
                                     <template #default="scope">
-                                        <el-link type="primary" underline="never"
-                                            @click="requestActions.copy(scope.row.url)">获取地址</el-link>
-                                        <el-link type="primary" underline="never" class="mr10"
-                                            @click="downloadTargets(scope.row.path)">{{ scope.row.type === 'directory' ?
-                                            '下载目录' : '下载' }}</el-link>
-                                        <el-link type="primary" underline="never" class="mr10" style="margin-left: 0"
-                                            v-if="isPic(scope.row) && !isNil(currentTemplate.id)"
-                                            @click="getStyle(scope.row, currentAccount.domain)">复制样式</el-link>
-                                        <delete-confirm @confirm="deleteItem(scope.row)"></delete-confirm>
-                                        <el-dropdown v-if="scope.row.type !== 'directory'" class="ml10"
-                                            trigger="click"
-                                            @command="(cmd: RowCommandKey) => rowCommand(cmd, scope.row)">
-                                            <el-link type="primary" underline="never">
-                                                <span>更多</span>
-                                                <el-icon :size="14" class="link-dropdown-icon"><arrow-down /></el-icon>
-                                            </el-link>
-                                            <template #dropdown>
-                                                <el-dropdown-menu>
-                                                    <el-dropdown-item command="copy">复制文件</el-dropdown-item>
-                                                    <el-dropdown-item command="rename">重命名</el-dropdown-item>
-                                                </el-dropdown-menu>
-                                            </template>
-                                        </el-dropdown>
+                                        <div class="flexalign-center">
+                                            <el-link type="primary" underline="never"
+                                                @click="requestActions.copy(scope.row.url)">获取地址</el-link>
+                                            <el-link type="primary" underline="never" class="mr10"
+                                                @click="downloadTargets(scope.row.path)">{{ scope.row.type ===
+                                                    'directory' ?
+                                                '下载目录' : '下载' }}</el-link>
+                                            <el-link type="primary" underline="never" class="mr10"
+                                                style="margin-left: 0"
+                                                v-if="isPic(scope.row) && !isNil(currentTemplate.id)"
+                                                @click="getStyle(scope.row, currentAccount.domain)">复制样式</el-link>
+                                            <delete-confirm @confirm="deleteItem(scope.row)"></delete-confirm>
+                                            <el-dropdown v-if="scope.row.type !== 'directory'" class="ml10"
+                                                trigger="click"
+                                                @command="(cmd: RowCommandKey) => rowCommand(cmd, scope.row)">
+                                                <el-link type="primary" underline="never">
+                                                    <span>更多</span>
+                                                    <el-icon :size="14"
+                                                        class="link-dropdown-icon"><arrow-down /></el-icon>
+                                                </el-link>
+                                                <template #dropdown>
+                                                    <el-dropdown-menu>
+                                                        <el-dropdown-item command="copy">复制文件</el-dropdown-item>
+                                                        <el-dropdown-item command="rename">重命名</el-dropdown-item>
+                                                    </el-dropdown-menu>
+                                                </template>
+                                            </el-dropdown>
+                                        </div>
                                     </template>
                                 </el-table-column>
                             </el-table>
-                            <div v-else v-loading="tableLoading" class="pic-wrap"
-                                style="height: calc(100vh - 140px)">
+                            <div v-else v-loading="tableLoading" class="pic-wrap" style="height: calc(100vh - 140px)">
                                 <div v-for="(item, index) in list" :key="item.path" class="pic-item"
                                     style="width: 200px; height: 200px" @click="clickPath(item)">
                                     <div class="flex-center pic-content">
@@ -148,8 +152,8 @@
                                             <file-type-icon v-else :type="pathUtil.extname(item.name)" :size="40" />
                                         </div>
                                     </div>
-                                    <span class="file-name pic-name"
-                                        :class="{ active: activeIndex === index }">{{ item.name }}</span>
+                                    <span class="file-name pic-name" :class="{ active: activeIndex === index }">{{
+                                        item.name }}</span>
                                 </div>
                             </div>
                             <div class="pagination-wrap">
@@ -465,25 +469,32 @@ const handleSwitchAccount = () => {
 }
 
 @keyframes infiniteUp {
+
     from,
     to {
         transform: 0;
     }
+
     33% {
         transform: translate(0, -100%);
     }
+
     66% {
         transform: translate(0, 100%);
     }
 }
+
 @keyframes infiniteDown {
+
     from,
     to {
         transform: 0;
     }
+
     33% {
         transform: translate(0, 100%);
     }
+
     66% {
         transform: translate(0, -100%);
     }
@@ -493,10 +504,12 @@ const handleSwitchAccount = () => {
     &.up {
         animation: infiniteUp 1.5s linear infinite;
     }
+
     &.down {
         animation: infiniteDown 1.5s linear infinite;
     }
 }
+
 .el-link+.el-link {
     margin-left: 10px;
 }

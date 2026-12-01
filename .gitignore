@@ -37,6 +37,9 @@ yarn.lock
 .claude/settings.local.json
 temp/
 secret.json
+# python 脚本（scripts/db-migrate.py 等）的字节码缓存
+__pycache__/
+*.pyc
 tsconfig.node.tsbuildinfo
 # 体积分析报告（npm run build:report）
 stats.*.html

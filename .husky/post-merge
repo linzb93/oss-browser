@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+# git pull（merge）之后：执行尚未执行过的 SQLite 迁移脚本。
+#
+# 约定见 .agents/skills/db-migration-python：
+# - 迁移脚本放在 scripts/db-migrations/，由 scripts/db-migrate.py 执行；
+# - 已经执行过的脚本记录在数据库的 _schema_migrations 表里，不会重复执行；
+# - 钩子失败只提示、不阻断 pull，修好后手动执行 `python scripts/db-migrate.py` 即可。
+
+if command -v python3 >/dev/null 2>&1; then
+    PYTHON=python3
+elif command -v python >/dev/null 2>&1; then
+    PYTHON=python
+else
+    echo "[db-migrate] 未找到 python，跳过数据库迁移"
+    exit 0
+fi
+
+if [ ! -f scripts/db-migrate.py ]; then
+    exit 0
+fi
+
+if ! "$PYTHON" scripts/db-migrate.py; then
+    echo "[db-migrate] 数据库迁移失败，请手动执行：$PYTHON scripts/db-migrate.py"
+fi
+
+exit 0

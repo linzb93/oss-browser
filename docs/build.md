@@ -97,8 +97,9 @@ npm run build:app -- --verbose
 - 验证安装包时确认存在：
   `Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node`。
 - pnpm 用户需要在 `pnpm-workspace.yaml` 的 `allowBuilds` 中允许 `better-sqlite3`。
-- 数据库文件位于 `<userData>/UserData/data.sqlite`，由 TypeORM Migration 自动建表；旧 JSON 数据
-  通过 `scripts/migrate-json-to-sqlite.py` 手动迁移，详见 `docs/designs/2026-11-30-json-to-sqlite.md`。
+- 数据库文件位于 `<userData>/UserData/data.sqlite`；4.0 起不再由 TypeORM Migration 自动建表，表结构
+  由 `scripts/migrate-json-to-sqlite.py` 定义，旧 JSON 数据也通过该脚本手动迁移，
+  详见 `docs/designs/2026-11-30-json-to-sqlite.md`。
 
 ### 4.2 预加载脚本（preload）
 

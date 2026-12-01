@@ -3,13 +3,12 @@ import { DataSource } from 'typeorm';
 import { dbPath, root } from '../../shared/constants/path';
 import { AppMeta, Account, CollectItem, History, Setting, Template } from './entities';
 import { getDefaultAppId as getDefaultAppIdFromMeta, setDefaultAppId as setDefaultAppIdFromMeta } from './meta';
-import { InitSqlite1796054400000 } from './migrations/1796054400000-init-sqlite';
 
 let dataSource: DataSource | null = null;
 let initPromise: Promise<void> | null = null;
 
 /**
- * 初始化 SQLite 连接并执行迁移。
+ * 初始化 SQLite 连接。
  *
  * 应用启动时必须先 await 本函数，之后再访问任何 service。
  * @returns {Promise<void>}
@@ -39,8 +38,6 @@ async function doInitDatabase(): Promise<void> {
         type: 'better-sqlite3',
         database: dbPath,
         entities: [Account, Setting, CollectItem, Template, History, AppMeta],
-        migrations: [InitSqlite1796054400000],
-        migrationsRun: true,
         synchronize: false,
         // WAL 由 TypeORM 在建立连接时设置；外键由 better-sqlite3 driver 自动开启。
         enableWAL: true,

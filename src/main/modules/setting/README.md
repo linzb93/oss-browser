@@ -48,3 +48,4 @@ interface Setting {
 - 所有操作均依赖 `defaultAppId`，意味着设置是绑定在当前默认应用上下文中的。
 - `get()` 方法会返回默认值，如果数据库中不存在设置记录。
 - 修改 `Database['setting']` 类型定义时，需同步更新 `src/main/infra/db/defaults.ts` 的默认值。
+- `setting` 表的主键是自增的 `id`，`account_id` 上有唯一索引：一个账号仍然只有一行设置，业务代码一律按 `account_id` 定位。

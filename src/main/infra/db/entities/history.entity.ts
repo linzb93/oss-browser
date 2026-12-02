@@ -1,20 +1,19 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 /**
  * 上传历史记录实体。
  *
- * `seq` 是 SQLite 的自增主键，用于稳定的倒序分页；`id` 仍保留给渲染层作为行标识。
+ * `id` 是 SQLite 的自增主键（全局唯一、从 1 开始），用于稳定的倒序分页与行标识。
  */
 @Entity('history')
+@Index('idx_history_account_id', ['accountId', 'id'])
+@Index('idx_history_account_path', ['accountId', 'path'])
 export class History {
     @PrimaryGeneratedColumn()
-    seq!: number;
+    id!: number;
 
     @Column({ name: 'account_id', type: 'integer' })
     accountId!: number;
-
-    @Column({ name: 'id', type: 'text' })
-    id!: string;
 
     @Column({ name: 'path', type: 'text', default: '' })
     path!: string;

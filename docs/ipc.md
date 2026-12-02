@@ -125,7 +125,7 @@ interface SettingInfo {
 | Channel | 描述 | 请求参数 | 响应数据 (Promise) |
 | :--- | :--- | :--- | :--- |
 | `get-history` | 分页获取上传历史 | `query: { pageIndex, pageSize }` | `{ list: HistoryItem[], totalCount }` |
-| `remove-history` | 删除历史记录 | `ids: string[]` | `void` |
+| `remove-history` | 删除历史记录 | `ids: number[]` | `void` |
 
 ## 6. 模板与工作流 (Template & Workflow)
 

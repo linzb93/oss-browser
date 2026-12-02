@@ -35,12 +35,6 @@ export async function add(data: string): Promise<void> {
     }
 
     const repo = getDataSource().getRepository(CollectItem);
-    let id = Date.now().toString();
-    const exists = await repo.findOneBy({ accountId, id });
-    if (exists) {
-        id = `${id}-${Math.random().toString(36).slice(2, 8)}`;
-    }
-
     const last = await repo.findOne({
         where: { accountId },
         order: { position: 'DESC' },
@@ -48,7 +42,6 @@ export async function add(data: string): Promise<void> {
 
     await repo.insert({
         accountId,
-        id,
         name: data
             .split('/')
             .filter((item) => !!item)
@@ -60,6 +53,9 @@ export async function add(data: string): Promise<void> {
 
 /**
  * 覆盖设置当前应用的收藏记录列表
+ *
+ * 收藏列表是整体覆盖保存的，`id` 由数据库自增分配（全局唯一、从 1 开始），
+ * 这里只保留 `position` 表达的顺序，不再沿用渲染层传来的 id。
  * @param {Database['collect']} list - 新的收藏记录列表
  * @returns {Promise<void>} 完成后不返回值
  */
@@ -78,21 +74,13 @@ export async function set(list: Database['collect']): Promise<void> {
             return;
         }
 
-        const usedIds = new Set<string>();
-        const rows = list.map((item, index) => {
-            let id = item.id || `${Date.now()}-${index}`;
-            while (usedIds.has(id)) {
-                id = `${id}-${index}-${Math.random().toString(36).slice(2, 8)}`;
-            }
-            usedIds.add(id);
-            return {
+        await repo.insert(
+            list.map((item, index) => ({
                 accountId,
-                id,
                 name: item.name ?? '',
                 path: item.path ?? '',
                 position: index,
-            };
-        });
-        await repo.insert(rows);
+            })),
+        );
     });
 }

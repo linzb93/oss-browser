@@ -1,11 +1,18 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 /**
  * 账号级设置实体，每个账号一行。
+ *
+ * `id` 是 SQLite 的自增主键（全局唯一、从 1 开始），`account_id` 唯一，
+ * 业务上一律按 `account_id` 定位这一行。
  */
 @Entity('setting')
+@Index('uq_setting_account', ['accountId'], { unique: true })
 export class Setting {
-    @PrimaryColumn({ name: 'account_id', type: 'integer' })
+    @PrimaryGeneratedColumn()
+    id!: number;
+
+    @Column({ name: 'account_id', type: 'integer' })
     accountId!: number;
 
     @Column({ name: 'pixel', type: 'integer', default: 1 })

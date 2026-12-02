@@ -1,6 +1,5 @@
 import { join, basename } from 'node:path';
 import dayjs from 'dayjs';
-import { v4 as uuidv4 } from 'uuid';
 import { In } from 'typeorm';
 import slash from 'slash';
 import { getDataSource, getDefaultAppId } from '../../infra/db';
@@ -11,6 +10,9 @@ import { Database } from '../../types/api';
 
 // 定义历史记录项结构
 type HistoryItem = Database['history'][number];
+
+/** 历史记录的保留天数，启动时清理更早的记录 */
+export const RETENTION_DAYS = 15;
 
 /**
  * 从数据库获取分页的历史记录列表（按写入顺序倒序）
@@ -30,7 +32,7 @@ export async function get(param: IPage): Promise<{ list: HistoryItem[]; totalCou
 
     const [rows, totalCount] = await getDataSource().getRepository(History).findAndCount({
         where: { accountId },
-        order: { seq: 'DESC' },
+        order: { id: 'DESC' },
         skip: (pageIndex - 1) * pageSize,
         take: pageSize,
     });
@@ -71,7 +73,6 @@ export async function add(data: { prefix: string; names: string }): Promise<void
         .insert(
             list.map((path) => ({
                 accountId,
-                id: uuidv4(),
                 path,
                 createTime: now,
             })),
@@ -79,13 +80,13 @@ export async function add(data: { prefix: string; names: string }): Promise<void
 }
 
 /**
- * 从历史记录中移除项目（支持按 ID 或按路径删除）
- * @param {string | string[]} ids - 要移除的 ID 或路径数组
+ * 按 id 从历史记录中移除项目
+ * @param {number[]} ids - 要移除的历史记录 id 列表
  * @returns {Promise<void>} 完成后不返回值
  */
-export async function remove(ids: string | string[]): Promise<void> {
-    const idsArray = Array.isArray(ids) ? ids : [ids];
-    if (!idsArray.length) {
+export async function remove(ids: number[]): Promise<void> {
+    const idList = ids.filter((id) => Number.isFinite(id));
+    if (!idList.length) {
         return;
     }
 
@@ -94,9 +95,45 @@ export async function remove(ids: string | string[]): Promise<void> {
         return;
     }
 
-    const repo = getDataSource().getRepository(History);
-    await repo.delete({ accountId, id: In(idsArray) });
-    await repo.delete({ accountId, path: In(idsArray) });
+    await getDataSource().getRepository(History).delete({ accountId, id: In(idList) });
+}
+
+/**
+ * 按 OSS 路径从历史记录中移除项目（删除 OSS 文件后同步清理）
+ * @param {string[]} paths - 要移除的对象 key 列表
+ * @returns {Promise<void>} 完成后不返回值
+ */
+export async function removeByPaths(paths: string[]): Promise<void> {
+    const pathList = paths.filter((item) => !!item);
+    if (!pathList.length) {
+        return;
+    }
+
+    const accountId = await getDefaultAppId();
+    if (!accountId) {
+        return;
+    }
+
+    await getDataSource().getRepository(History).delete({ accountId, path: In(pathList) });
+}
+
+/**
+ * 清理超过保留期的历史记录。
+ *
+ * `create_time` 统一按 `YYYY-MM-DD HH:mm:ss` 写入，因此可以直接做字符串比较；
+ * `create_time` 为空的历史数据（历史遗留）不参与清理。
+ * @param {number} [days] - 保留天数，默认 {@link RETENTION_DAYS}
+ * @returns {Promise<number>} 删除的行数
+ */
+export async function cleanExpired(days: number = RETENTION_DAYS): Promise<number> {
+    const cutoff = dayjs().subtract(days, 'day').format('YYYY-MM-DD HH:mm:ss');
+    const result = await getDataSource()
+        .getRepository(History)
+        .createQueryBuilder()
+        .delete()
+        .where("create_time <> '' AND create_time < :cutoff", { cutoff })
+        .execute();
+    return result.affected ?? 0;
 }
 
 /**
@@ -106,7 +143,7 @@ export function init(): void {
     ossEvents.on('add', (params: { prefix: string; names: string }) => {
         add(params).catch(console.error);
     });
-    ossEvents.on('remove', (path: string) => {
-        remove([path]).catch(console.error);
+    ossEvents.on('remove', (paths: string) => {
+        removeByPaths(paths.split(',')).catch(console.error);
     });
 }

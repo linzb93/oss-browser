@@ -10,9 +10,10 @@
 
 ### 3.1 数据结构
 收藏项（Collect Item）主要包含以下字段：
-- `id`: 唯一标识符 (当前实现使用时间戳字符串)
+- `id`: 数据库自增主键（全局唯一、从 1 开始），由 SQLite 分配
 - `name`: 显示名称 (从路径中解析的文件/目录名)
 - `path`: 原始路径字符串
+- `position`: 列表顺序，`get` 按它升序返回
 
 ### 3.2 添加收藏流程 (Add)
 ```mermaid
@@ -25,19 +26,19 @@ sequenceDiagram
     Service->>DB: 查询当前默认 App ID
     DB-->>Service: 返回 defaultAppId
     Service->>Service: 解析 path 获取文件名作为 name
-    Service->>Service: 生成 id (Date.now())
-    Service->>Service: 构建收藏对象 {id, name, path}
-    Service->>DB: 读取并更新 collect 数组
-    alt collect 不存在
-        Service->>DB: 初始化数组并存入对象
-    else collect 已存在
-        Service->>DB: push 对象到数组
-    end
+    Service->>DB: 查询当前账号最大的 position
+    DB-->>Service: 返回 last.position
+    Service->>DB: INSERT 一行 {account_id, name, path, position+1}
+    Note over DB: id 由 AUTOINCREMENT 生成
     DB-->>Service: 写入完成
     Service-->>Client: void
 ```
 
+### 3.3 全量保存流程 (Set)
+渲染层保存时会提交整个列表，服务端在一个事务里「先删后插」：`id` 重新由数据库分配，
+只有 `position` 用于表达顺序。
+
 ## 4. 注意事项
-1.  **ID 生成策略**：目前使用 `Date.now().toString()` 生成 ID。在极高并发下（例如毫秒级连续点击）理论上可能重复，但在用户交互场景下通常是安全的。
+1.  **ID 生成策略**：`id` 由 SQLite 自增（`integer PRIMARY KEY AUTOINCREMENT`）分配，全局唯一、从 1 开始，业务代码不再自己生成 ID。
 2.  **路径解析**：`name` 字段是通过 `path.split('/').filter(...).at(-1)` 获取的，这意味着它假设路径分隔符为 `/`。在 Windows 环境下如果路径使用 `\` 可能需要注意兼容性（或者前端传递的路径已经标准化为 `/`）。
-3.  **数据隔离**：所有操作都依赖于 `db.defaultAppId`，确保了操作的是当前激活应用的数据。
+3.  **数据隔离**：所有操作都依赖于 `defaultAppId`，确保了操作的是当前激活应用的数据。

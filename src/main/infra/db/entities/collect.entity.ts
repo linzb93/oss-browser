@@ -1,17 +1,19 @@
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 /**
  * 收藏项实体。
  *
- * 使用 `(account_id, id)` 复合主键，`position` 保留旧 JSON 数组中的顺序。
+ * `id` 是 SQLite 的自增主键（全局唯一、从 1 开始），`account_id` 只作为归属账号；
+ * `position` 保留列表中的顺序。
  */
 @Entity('collect')
+@Index('idx_collect_account_position', ['accountId', 'position'])
 export class CollectItem {
-    @PrimaryColumn({ name: 'account_id', type: 'integer' })
-    accountId!: number;
+    @PrimaryGeneratedColumn()
+    id!: number;
 
-    @PrimaryColumn({ name: 'id', type: 'text' })
-    id!: string;
+    @Column({ name: 'account_id', type: 'integer' })
+    accountId!: number;
 
     @Column({ name: 'name', type: 'text', default: '' })
     name!: string;

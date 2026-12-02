@@ -26,6 +26,13 @@ export function createApp() {
             return;
         }
 
+        // 每次启动清理超过保留期（默认 15 天）的历史记录；失败只记日志，不影响启动
+        try {
+            await historyService.cleanExpired();
+        } catch (error) {
+            console.error('[history] 清理过期历史记录失败', error);
+        }
+
         historyService.init();
         ossService.add(AliOSS);
         initOssService();

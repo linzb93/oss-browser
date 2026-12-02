@@ -1,5 +1,5 @@
 export interface CollectItem {
-    id: string;
+    id: number;
     /**
      * 名称，可自定义，默认用目录最后一级的名称
      */

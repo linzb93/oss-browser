@@ -11,8 +11,10 @@ import { type DataSource } from 'typeorm';
  * 与迁移脚本的关系：
  * - 这里只负责「首次建出完整的基础结构」，后续的加列 / 改数据仍然走
  *   `scripts/db-migrations/` 下的 python 脚本（见 .agents/skills/db-migration-python）；
- * - `scripts/db-migrations/20261201-180000-init-schema.py` 是本文件的快照，
- *   改这里的基础结构时要同步改那份脚本（迁移脚本是历史记录，一般不需要动）。
+ * - `scripts/db-migrations/20261201-180000-init-schema.py` 是首次建表时的结构快照，
+ *   它之后的结构变更由新脚本承担（例如
+ *   `20261202-094101-unify-id-auto-increment.py` 把 collect / history / setting / template
+ *   的 id 统一改成自增主键），已有数据库由那些脚本升级，本文件不需要回头改它们。
  */
 export const BASE_SCHEMA_STATEMENTS: readonly string[] = [
     `CREATE TABLE IF NOT EXISTS "account" (
@@ -32,7 +34,8 @@ export const BASE_SCHEMA_STATEMENTS: readonly string[] = [
     )`,
 
     `CREATE TABLE IF NOT EXISTS "setting" (
-        "account_id" integer PRIMARY KEY NOT NULL,
+        "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        "account_id" integer NOT NULL,
         "pixel" integer NOT NULL DEFAULT 1,
         "preview_type" integer NOT NULL DEFAULT 1,
         "home_path" text NOT NULL DEFAULT '',
@@ -40,46 +43,43 @@ export const BASE_SCHEMA_STATEMENTS: readonly string[] = [
         "copy_workflow_id" integer NOT NULL DEFAULT 0,
         "delete_source_file" integer NOT NULL DEFAULT 0,
         "ask_delete_source_file" integer NOT NULL DEFAULT 1,
+        CONSTRAINT "uq_setting_account" UNIQUE ("account_id"),
         CONSTRAINT "fk_setting_account" FOREIGN KEY ("account_id")
             REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
     )`,
 
     `CREATE TABLE IF NOT EXISTS "collect" (
+        "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
         "account_id" integer NOT NULL,
-        "id" text NOT NULL,
         "name" text NOT NULL DEFAULT '',
         "path" text NOT NULL DEFAULT '',
         "position" integer NOT NULL DEFAULT 0,
-        PRIMARY KEY ("account_id", "id"),
         CONSTRAINT "fk_collect_account" FOREIGN KEY ("account_id")
             REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
     )`,
 
     `CREATE TABLE IF NOT EXISTS "template" (
+        "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
         "account_id" integer NOT NULL,
-        "id" integer NOT NULL,
         "name" text NOT NULL DEFAULT '',
         "content" text NOT NULL DEFAULT '',
         "position" integer NOT NULL DEFAULT 0,
-        PRIMARY KEY ("account_id", "id"),
         CONSTRAINT "fk_template_account" FOREIGN KEY ("account_id")
             REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
     )`,
 
     `CREATE TABLE IF NOT EXISTS "history" (
-        "seq" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+        "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
         "account_id" integer NOT NULL,
-        "id" text NOT NULL,
         "path" text NOT NULL DEFAULT '',
         "create_time" text NOT NULL DEFAULT '',
-        CONSTRAINT "uq_history_account_id" UNIQUE ("account_id", "id"),
         CONSTRAINT "fk_history_account" FOREIGN KEY ("account_id")
             REFERENCES "account" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
     )`,
 
     'CREATE INDEX IF NOT EXISTS "idx_collect_account_position" ON "collect" ("account_id", "position")',
     'CREATE INDEX IF NOT EXISTS "idx_template_account_position" ON "template" ("account_id", "position")',
-    'CREATE INDEX IF NOT EXISTS "idx_history_account_seq" ON "history" ("account_id", "seq")',
+    'CREATE INDEX IF NOT EXISTS "idx_history_account_id" ON "history" ("account_id", "id")',
     'CREATE INDEX IF NOT EXISTS "idx_history_account_path" ON "history" ("account_id", "path")',
 ];
 

@@ -36,4 +36,5 @@ sequenceDiagram
 - **变量替换**：模板内容支持变量替换，目前支持的变量包括 `${width}`, `${height}`, `${url}`。
 - **依赖配置**：`copy` 方法依赖于 `settingService` 中的 `copyTemplateId` 配置，如果该配置无效或对应的模板不存在，操作将失败。
 - **性能优化**：`getList` 方法返回的列表中不包含 `content` 字段，以减少数据传输量；如需获取完整内容，需调用 `getDetail`。
-- **数据持久化**：数据库操作通过 `src/main/infra/db` 的 TypeORM Repository 完成，模板按 `(account_id, id)` 存储。
+- **数据持久化**：数据库操作通过 `src/main/infra/db` 的 TypeORM Repository 完成。
+- **主键**：`id` 是 SQLite 自增主键（全局唯一、从 1 开始），`account_id` 只表示归属账号；新增模板时不再手工推算编号，而是由数据库分配后再写回 `setting.copy_template_id`。

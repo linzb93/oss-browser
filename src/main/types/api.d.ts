@@ -20,7 +20,7 @@ export interface Database {
     }[];
     defaultAppId: number;
     collect: {
-        id: string;
+        id: number;
         /**
          * 名称，可自定义，默认用目录最后一级的名称
          */
@@ -70,6 +70,6 @@ export interface Database {
     history: {
         path: string;
         createTime: string;
-        id: string;
+        id: number;
     }[];
 }

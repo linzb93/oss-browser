@@ -50,7 +50,7 @@ const emit = defineEmits(['select']);
 const { setPath } = useBreadcrumb();
 const totalCount = ref(0);
 const list = ref<HistoryItem[]>([]);
-const selectedIds = ref<string[]>([]);
+const selectedIds = ref<number[]>([]);
 
 onMounted(() => {
     getList();

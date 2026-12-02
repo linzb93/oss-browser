@@ -48,6 +48,8 @@ export async function getDetail(id: number): Promise<Database['templates'][numbe
 
 /**
  * 添加新模板
+ *
+ * `id` 由数据库自增分配（全局唯一、从 1 开始），这里不再手工推算下一个编号。
  * @param {Database['templates'][number]} obj - 模板对象（包含名称和内容）
  * @returns {Promise<void>} 完成后不返回值
  */
@@ -60,24 +62,20 @@ export async function add(obj: Database['templates'][number]): Promise<void> {
     const dataSource = getDataSource();
     await dataSource.transaction(async (manager) => {
         const templateRepo = manager.getRepository(Template);
-        const lastTemplate = await templateRepo.findOne({
-            where: { accountId },
-            order: { id: 'DESC' },
-        });
         const lastPosition = await templateRepo.findOne({
             where: { accountId },
             order: { position: 'DESC' },
         });
         const count = await templateRepo.count({ where: { accountId } });
 
-        const nextId = (lastTemplate?.id ?? 0) + 1;
-        await templateRepo.insert({
-            accountId,
-            id: nextId,
-            name: obj.name,
-            content: obj.content,
-            position: (lastPosition?.position ?? -1) + 1,
-        });
+        const created = await templateRepo.save(
+            templateRepo.create({
+                accountId,
+                name: obj.name,
+                content: obj.content,
+                position: (lastPosition?.position ?? -1) + 1,
+            }),
+        );
 
         // 注意：必须在同一个事务里更新 setting，不能调用 settingService.set()，
         // 否则会在这个事务内部再开一个事务。
@@ -88,7 +86,7 @@ export async function add(obj: Database['templates'][number]): Promise<void> {
                 ...defaultSetting,
                 ...(setting ?? {}),
                 accountId,
-                copyTemplateId: nextId,
+                copyTemplateId: created.id,
             });
         }
     });

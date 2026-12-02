@@ -49,12 +49,13 @@ export async function set(data: Partial<Database['setting']>): Promise<void> {
     await dataSource.transaction(async (manager) => {
         const repo = manager.getRepository(Setting);
         const existing = await repo.findOneBy({ accountId });
-        const next: Setting = {
+        // 用 create 而不是对象字面量：id 由数据库自增，已有行则带上 id 走更新
+        const next = repo.create({
             ...defaultSetting,
             ...(existing ?? {}),
             ...data,
             accountId,
-        };
+        });
         await repo.save(next);
     });
 }

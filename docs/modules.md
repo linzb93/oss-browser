@@ -69,6 +69,7 @@ class AliOSSAdapter extends BaseAdapter {
   - 上传完成时，OSS 模块触发事件。
   - History 模块监听事件并将记录写入数据库。
   - 前端支持分页查询历史记录。
+  - 应用每次启动时清理 `create_time` 超过 15 天的记录（`historyService.cleanExpired()`）。
 
 ## 5. 模板 (Template)
 

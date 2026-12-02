@@ -13,6 +13,6 @@ const getList = (dataStr: string) => {
     return formatResponse(() => historyService.get(data));
 };
 const remove = (dataStr: string) => {
-    const ids = JSON.parse(dataStr) as string[];
+    const ids = JSON.parse(dataStr) as number[];
     return formatResponse(() => historyService.remove(ids));
 };

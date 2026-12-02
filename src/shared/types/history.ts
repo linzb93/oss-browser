@@ -1,6 +1,6 @@
 import { IPageResponse } from './common';
 export interface HistoryItem {
-    id: string;
+    id: number;
     path: string;
     createTime: string;
 }

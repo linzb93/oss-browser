@@ -4,7 +4,7 @@
             <el-form-item label="在线地址" prop="url">
                 <el-input
                     v-model="form.url"
-                    placeholder="请输入在线文件地址，如 https://example.com/a.png"
+                    placeholder="请输入在线文件地址"
                     clearable
                 />
             </el-form-item>

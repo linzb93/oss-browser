@@ -72,6 +72,15 @@
                                     </el-tooltip>
                                 </div>
                             </div>
+                            <el-dropdown @command="shortcutCommand">
+                                <el-button type="primary">快捷方式</el-button>
+                                <template #dropdown>
+                                     <el-dropdown-menu>
+                                        <el-dropdown-item command="copy-online-file">复制在线文件</el-dropdown-item>
+                                        <el-dropdown-item command="jump">快速进入目录</el-dropdown-item>
+                                    </el-dropdown-menu>
+                                </template>
+                            </el-dropdown>
                         </div>
                         <div class="other-wrap">
                             <el-table v-if="previewMode === 'list'" :data="list" v-loading="tableLoading"
@@ -359,6 +368,7 @@ const historyVisible = ref(false);
 const collectVisible = ref(false);
 const settingVisible = ref(false);
 const previewVisible = ref(false);
+const shortcutVisible = ref(false);
 /**
  * 预览方式：list 为列表预览，pic 为缩略图预览
  */
@@ -433,6 +443,20 @@ const handleSwitchAccount = () => {
     getOSSList('reset');
     getCurrentTemplate();
 };
+
+const shortcutCommand = (cmd: string) => {
+    if (cmd === 'copy-online-file') {
+        copyOnlineFileVisible.value = true;
+        return;
+    }
+    handleFastUrlJump();
+};
+
+const handleFastUrlJump = () => {
+    ElMessageBox.prompt('请输入地址', '', {
+        confirmButtonText: '前往',
+    });
+};
 </script>
 <style lang="scss" scoped>
 @use '@/renderer/styles/mixin.scss' as *;
@@ -451,6 +475,7 @@ const handleSwitchAccount = () => {
         cursor: pointer;
         padding: 8px;
         border-radius: 50%;
+        overflow: hidden;
 
         &:hover {
             background: #e1e1e1;

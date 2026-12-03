@@ -117,13 +117,11 @@ const confirm = async () => {
     await getSetting();
     await setTableLoading();
     setPath(setting.value.homePath);
+    handleClose();
+    emit('jump');
     ElMessage.success({
         message: '选择成功',
         duration: 1000,
-        onClose: () => {
-            handleClose();
-            emit('jump');
-        },
     });
 };
 

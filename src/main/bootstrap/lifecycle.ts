@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog } from 'electron';
 import { join } from 'node:path';
+import {debounce} from 'es-toolkit';
 import unhandled from 'electron-unhandled';
 import { setWindow } from '@/main/modules/window/window.service';
 import createMenu from '@/main/modules/menu/menu.service';
@@ -84,4 +85,7 @@ async function createWindow() {
     } else {
         win.loadFile(indexHtml);
     }
+    win.on('resize', debounce(() => {
+        win.webContents.reload();
+    }, 500));
 }

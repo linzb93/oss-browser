@@ -1,5 +1,5 @@
 <template>
-    <div class="full-height">
+    <div class="full-height" v-if="loaded">
         <el-empty v-if="hasNoAccount">
             <template #description>
                 <el-button type="primary" @click="addVisible = true">添加您的第一个账号</el-button>
@@ -115,7 +115,7 @@
                                         }}
                                     </template>
                                 </el-table-column>
-                                <el-table-column label="操作">
+                                <el-table-column label="操作" width="320">
                                     <template #default="scope">
                                         <div class="flexalign-center">
                                             <el-link type="primary" underline="never"
@@ -128,8 +128,7 @@
                                                 style="margin-left: 0"
                                                 v-if="isPic(scope.row) && !isNil(currentTemplate.id)"
                                                 @click="getStyle(scope.row, currentAccount.domain)">复制样式</el-link>
-                                            <delete-confirm @confirm="deleteItem(scope.row)"></delete-confirm>
-                                            <el-dropdown v-if="scope.row.type !== 'directory'" class="ml10"
+                                            <el-dropdown v-if="scope.row.type !== 'directory'" class="mr10"
                                                 trigger="click"
                                                 @command="(cmd: RowCommandKey) => rowCommand(cmd, scope.row)">
                                                 <el-link type="primary" underline="never">
@@ -144,6 +143,7 @@
                                                     </el-dropdown-menu>
                                                 </template>
                                             </el-dropdown>
+                                            <delete-confirm @confirm="deleteItem(scope.row)" />
                                         </div>
                                     </template>
                                 </el-table-column>
@@ -240,6 +240,8 @@ const { currentTemplate, getCurrentTemplate } = useTemplate();
 const { dragActive, setDragState, dropFile, uploading } = useTransfer();
 const { downloading, downloadSummary, downloadTargets, applyDownloadProgress } = useDownload();
 
+const loaded = ref(false);
+
 const list = computed<ExtraTableItem[]>(() =>
     ossList.value.map((item) => ({
         name: item.name,
@@ -275,93 +277,93 @@ const handleCopyOnlineFile = async ({ url, name }: { url: string; name: string }
 
 onBeforeMount(async () => {
     await loadCurrentAccount();
-    if (!hasNoAccount.value) {
-        await getSetting();
-        setPath(setting.value.homePath);
-        await getOSSList('reset');
-        await getCurrentTemplate();
-        handleMainPost('back', () => {
-            popBreadcrumb();
-        });
-        handleMainPost('create-directory', () => {
-            createDirectory();
-        });
-        handleMainPost('reload', () => {
-            getOSSList('reset');
-        });
-        handleMainPost('collect', async () => {
-            await addCollect({ path: fullPath.value });
-            ElMessage.success('保存成功');
-        });
-        handleMainPost('set-index', async () => {
-            await setHome({ path: fullPath.value });
-            ElMessage.success('设置成功');
-        });
-        handleMainPost('paste-rename', async ({ name }: { name: string }) => {
-            try {
-                const { value } = await ElMessageBox.prompt('请确认文件名称', '粘贴文件', {
-                    inputValue: name,
-                    confirmButtonText: '粘贴',
-                    cancelButtonText: '取消',
-                });
-                if (!value) {
-                    return null;
-                }
-                return restoreExtension(name, value);
-            } catch (error) {
+    if (hasNoAccount.value) {
+        return;
+    }
+    loaded.value = true;
+    await getSetting();
+    setPath(setting.value.homePath);
+    await getOSSList('reset');
+    await getCurrentTemplate();
+    handleMainPost('back', () => {
+        popBreadcrumb();
+    });
+    handleMainPost('create-directory', () => {
+        createDirectory();
+    });
+    handleMainPost('reload', () => {
+        getOSSList('reset');
+    });
+    handleMainPost('collect', async () => {
+        await addCollect({ path: fullPath.value });
+        ElMessage.success('保存成功');
+    });
+    handleMainPost('set-index', async () => {
+        await setHome({ path: fullPath.value });
+        ElMessage.success('设置成功');
+    });
+    handleMainPost('paste-rename', async ({ name }: { name: string }) => {
+        try {
+            const { value } = await ElMessageBox.prompt('请确认文件名称', '粘贴文件', {
+                inputValue: name,
+                confirmButtonText: '粘贴',
+                cancelButtonText: '取消',
+            });
+            if (!value) {
                 return null;
             }
-        });
-        handleMainPost('paste-confirm', async ({ name }: { name: string }) => {
-            try {
-                await ElMessageBox.confirm(`当前目录已存在「${name}」，是否覆盖？`, '温馨提示', {
-                    confirmButtonText: '覆盖',
-                    cancelButtonText: '取消',
-                    type: 'warning',
-                });
-                return true;
-            } catch (error) {
-                return false;
-            }
-        });
-        handleMainPost(
-            'upload-progress',
-            ({ type }: { type: 'upload-finished' | 'uploading'; data: UploadListItem[] }) => {
-                if (type === 'upload-finished') {
-                    // 上传完成，显示批量操作按钮
-                    uploading.value = false;
-                    ElMessage.success('上传成功');
-                    getOSSList('reset');
-                } else {
-                    uploading.value = true;
-                }
-            },
-        );
-        handleMainPost('copy-online-file', () => {
-            copyOnlineFileVisible.value = true;
-        });
-        handleMainPost('download-progress', applyDownloadProgress);
-        handleMainPost('location', (data: { isDown: boolean }) => {
-            const { isDown } = data;
-            if (isDown) {
-                if (activeIndex.value < ossList.value.length - 1) {
-                    activeIndex.value += 1;
-                }
+            return restoreExtension(name, value);
+        } catch (error) {
+            return null;
+        }
+    });
+    handleMainPost('paste-confirm', async ({ name }: { name: string }) => {
+        try {
+            await ElMessageBox.confirm(`当前目录已存在「${name}」，是否覆盖？`, '温馨提示', {
+                confirmButtonText: '覆盖',
+                cancelButtonText: '取消',
+                type: 'warning',
+            });
+            return true;
+        } catch (error) {
+            return false;
+        }
+    });
+    handleMainPost(
+        'upload-progress',
+        ({ type }: { type: 'upload-finished' | 'uploading'; data: UploadListItem[] }) => {
+            if (type === 'upload-finished') {
+                // 上传完成，显示批量操作按钮
+                uploading.value = false;
+                ElMessage.success('上传成功');
+                getOSSList('reset');
             } else {
-                if (activeIndex.value > 0) {
-                    activeIndex.value -= 1;
-                } else {
-                    activeIndex.value = 0;
-                }
+                uploading.value = true;
             }
-            if (activeIndex.value > 5) {
-                const rowHeight = (document.querySelector('.el-table__row') as HTMLElement).clientHeight;
-                (document.querySelector('.other-wrap') as HTMLElement).scrollTop =
-                    (activeIndex.value - 4) * rowHeight - 2;
+        },
+    );
+    handleMainPost('download-progress', applyDownloadProgress);
+    handleMainPost('location', (data: { isDown: boolean }) => {
+        const { isDown } = data;
+        if (isDown) {
+            if (activeIndex.value < ossList.value.length - 1) {
+                activeIndex.value += 1;
             }
-        });
-    }
-});
+        } else {
+            if (activeIndex.value > 0) {
+                activeIndex.value -= 1;
+            } else {
+                activeIndex.value = 0;
+            }
+        }
+        if (activeIndex.value > 5) {
+            const rowHeight = (document.querySelector('.el-table__row') as HTMLElement).clientHeight;
+            (document.querySelector('.other-wrap') as HTMLElement).scrollTop =
+                (activeIndex.value - 4) * rowHeight - 2;
+        }
+    });
+}
+);
 const manageVisible = ref(false);
 const addVisible = ref(false);
 const historyVisible = ref(false);
@@ -452,10 +454,19 @@ const shortcutCommand = (cmd: string) => {
     handleFastUrlJump();
 };
 
-const handleFastUrlJump = () => {
-    ElMessageBox.prompt('请输入地址', '', {
-        confirmButtonText: '前往',
-    });
+const handleFastUrlJump = async () => {
+    let value = '';
+    try {
+        const output = await ElMessageBox.prompt('请输入地址', '', {
+            confirmButtonText: '前往',
+        });
+        value = output.value;
+    } catch  {
+        return;
+    }
+    const {pathname} = new URL(value);
+    setPath(pathUtil.dirname(pathname));
+    getOSSList('reset');
 };
 </script>
 <style lang="scss" scoped>

@@ -30,9 +30,16 @@ const args = [
     ...process.argv.slice(2).filter((arg) => arg !== '--verbose'),
 ];
 
+const childEnv = { ...process.env, FORCE_COLOR: "3" };
+// FORCE_COLOR 与 NO_COLOR 同时存在时 node 会打印告警，且已显式强制着色，删掉 NO_COLOR 免噪。
+delete childEnv.NO_COLOR;
+
 const child = spawn(process.execPath, args, {
     stdio: verbose ? 'inherit' : ['inherit', 'pipe', 'pipe'],
-    env: { FORCE_COLOR: "3" },
+    // 必须继承父进程环境变量：electron-builder 的依赖收集器需要 PATH 等变量才能
+    // 调用 npm / pnpm 生成依赖树；若这里只给一个对象会整体替换掉 process.env，
+    // 导致收集器执行包管理器时找不到 node，输出为空 -> "No JSON content found in output"。
+    env: childEnv,
 });
 
 let folded = 0;

@@ -115,7 +115,7 @@ li {
 
 .path {
     @include textOverflow;
-    width: 200px;
+    width: 300px;
 }
 
 .icons {

@@ -55,6 +55,7 @@ import { useTemplate } from '@/renderer/hooks/service/useTemplate';
 import { useSettingStore } from '@/renderer/hooks/common/useSetting';
 import { Edit, Remove } from '@element-plus/icons-vue';
 import type { SettingInfo } from '@/shared/types';
+import {cloneDeep} from 'es-toolkit';
 const { getList: getTemplates, templates, openDialog: addTemplate, removeItem: removeTemplate } = useTemplate();
 
 const { saveSetting, setting } = useSettingStore();
@@ -68,13 +69,11 @@ const save = async () => {
     ElMessage.success({
         message: '保存成功',
         duration: 1500,
-        onClose() {
-            
-        },
     });
 };
 
 onMounted(() => {
+    formSetting.value = cloneDeep(setting.value);
     getTemplates();
 });
 </script>

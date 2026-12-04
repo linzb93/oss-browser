@@ -282,6 +282,7 @@ onBeforeMount(async () => {
         await getCurrentTemplate();
         handleMainPost('back', () => {
             popBreadcrumb();
+            getOSSList('reset');
         });
         handleMainPost('create-directory', () => {
             createDirectory();

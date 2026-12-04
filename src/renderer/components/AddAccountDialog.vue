@@ -70,6 +70,10 @@ const rules: FormRules = {
         required: true,
         message: '请输入名称',
     },
+    platform: {
+        required:true,
+        message: '请选择平台'
+    },
     region: {
         required: true,
         message: '请输入地区',
@@ -134,6 +138,11 @@ const getBuckets = async () => {
 };
 
 const submit = async () => {
+    try {
+        await formRef.value?.validate();
+    } catch (error) {
+        return false;
+    }
     await saveAccount(form.value);
     ElMessage.success({
         message: '保存成功',

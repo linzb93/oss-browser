@@ -190,6 +190,7 @@
 import { ref, onBeforeMount, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
+import axios from 'axios';
 import { isNil } from 'es-toolkit';
 import { Folder, ArrowDown, Setting as SettingIcon, Sort, User, Top, Bottom, List, Picture } from '@element-plus/icons-vue';
 import AccountPane from '@/renderer/components/AccountPane.vue';
@@ -205,6 +206,7 @@ import PreviewDialog from '@/renderer/components/Preview.vue';
 import { handleMainPost } from '@/renderer/utils';
 import { getSize } from '@/renderer/utils/size';
 import pathUtil from '@/renderer/utils/path';
+import {isURL, isUrlAccessable} from '@/renderer/utils/web';
 import { restoreExtension } from '@/renderer/utils/name';
 import { isPic } from '@/renderer/utils/picture';
 import { addCollect, setHome, copyOnlineFile as apiCopyOnlineFile } from '@/renderer/api';
@@ -460,9 +462,19 @@ const handleFastUrlJump = async () => {
     try {
         const output = await ElMessageBox.prompt('请输入地址', '', {
             confirmButtonText: '前往',
+            inputValidator: value => {
+                if (!isURL(value)) {
+                    return '请输入正确的地址';
+                }
+                return true;
+            }
         });
         value = output.value;
     } catch  {
+        return;
+    }
+    if (!await isUrlAccessable(value)) {
+        ElMessage.error('文件不存在，请输入正确的地址');
         return;
     }
     const {pathname} = new URL(value);

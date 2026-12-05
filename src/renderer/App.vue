@@ -39,43 +39,40 @@
                     <div class="cont flexitem-1">
                         <breadcrumb />
                         <div class="flexalign-center">
-                            <div class="flexitem-1">
-                                <el-button type="primary" @click="createDirectory">创建目录</el-button>
-                                <el-dropdown class="ml10"
-                                    @command="(cmd: BatchCommandKey) => batchCommand(cmd, selected)"
-                                    v-if="selected.length">
-                                    <el-button type="primary">
-                                        <span>批量操作</span>
-                                        <el-icon :size="14" class="dropdown-icon"><arrow-down /></el-icon>
-                                    </el-button>
-                                    <template #dropdown>
-                                        <el-dropdown-menu>
-                                            <el-dropdown-item command="copy">批量复制地址</el-dropdown-item>
-                                            <el-dropdown-item command="download">批量下载</el-dropdown-item>
-                                            <el-dropdown-item command="delete"><el-text
-                                                    type="danger">批量删除</el-text></el-dropdown-item>
-                                        </el-dropdown-menu>
-                                    </template>
-                                </el-dropdown>
-                                <div class="preview-switch">
-                                    <el-tooltip content="列表预览">
-                                        <el-icon :size="20" class="preview-icon"
-                                            :class="{ active: previewMode === 'list' }" @click="previewMode = 'list'">
-                                            <List />
-                                        </el-icon>
-                                    </el-tooltip>
-                                    <el-tooltip content="缩略图预览">
-                                        <el-icon :size="20" class="preview-icon"
-                                            :class="{ active: previewMode === 'pic' }" @click="previewMode = 'pic'">
-                                            <Picture />
-                                        </el-icon>
-                                    </el-tooltip>
-                                </div>
+                            <el-button type="primary" @click="createDirectory">创建目录</el-button>
+                            <el-dropdown class="ml10" @command="(cmd: BatchCommandKey) => batchCommand(cmd, selected)"
+                                v-if="selected.length">
+                                <el-button type="primary">
+                                    <span>批量操作</span>
+                                    <el-icon :size="14" class="dropdown-icon"><arrow-down /></el-icon>
+                                </el-button>
+                                <template #dropdown>
+                                    <el-dropdown-menu>
+                                        <el-dropdown-item command="copy">批量复制地址</el-dropdown-item>
+                                        <el-dropdown-item command="download">批量下载</el-dropdown-item>
+                                        <el-dropdown-item command="delete"><el-text
+                                                type="danger">批量删除</el-text></el-dropdown-item>
+                                    </el-dropdown-menu>
+                                </template>
+                            </el-dropdown>
+                            <div class="preview-switch">
+                                <el-tooltip content="列表预览">
+                                    <el-icon :size="20" class="preview-icon" :class="{ active: previewMode === 'list' }"
+                                        @click="previewMode = 'list'">
+                                        <List />
+                                    </el-icon>
+                                </el-tooltip>
+                                <el-tooltip content="缩略图预览">
+                                    <el-icon :size="20" class="preview-icon" :class="{ active: previewMode === 'pic' }"
+                                        @click="previewMode = 'pic'">
+                                        <Picture />
+                                    </el-icon>
+                                </el-tooltip>
                             </div>
                             <el-dropdown @command="shortcutCommand">
-                                <el-button type="primary">快捷方式</el-button>
+                                <el-button type="primary" class="ml10">快捷方式</el-button>
                                 <template #dropdown>
-                                     <el-dropdown-menu>
+                                    <el-dropdown-menu>
                                         <el-dropdown-item command="copy-online-file">复制在线文件</el-dropdown-item>
                                         <el-dropdown-item command="jump">快速进入目录</el-dropdown-item>
                                     </el-dropdown-menu>
@@ -123,7 +120,7 @@
                                             <el-link type="primary" underline="never" class="mr10"
                                                 @click="downloadTargets(scope.row.path)">{{ scope.row.type ===
                                                     'directory' ?
-                                                '下载目录' : '下载' }}</el-link>
+                                                    '下载目录' : '下载' }}</el-link>
                                             <el-link type="primary" underline="never" class="mr10"
                                                 style="margin-left: 0"
                                                 v-if="isPic(scope.row) && !isNil(currentTemplate.id)"
@@ -206,7 +203,7 @@ import PreviewDialog from '@/renderer/components/Preview.vue';
 import { handleMainPost } from '@/renderer/utils';
 import { getSize } from '@/renderer/utils/size';
 import pathUtil from '@/renderer/utils/path';
-import {isURL, isUrlAccessable} from '@/renderer/utils/web';
+import { isURL, isUrlAccessable } from '@/renderer/utils/web';
 import { restoreExtension } from '@/renderer/utils/name';
 import { isPic } from '@/renderer/utils/picture';
 import { addCollect, setHome, copyOnlineFile as apiCopyOnlineFile } from '@/renderer/api';
@@ -470,14 +467,14 @@ const handleFastUrlJump = async () => {
             }
         });
         value = output.value;
-    } catch  {
+    } catch {
         return;
     }
     if (!await isUrlAccessable(value)) {
         ElMessage.error('文件不存在，请输入正确的地址');
         return;
     }
-    const {pathname} = new URL(value);
+    const { pathname } = new URL(value);
     setPath(pathUtil.dirname(pathname));
     getOSSList('reset');
 };
@@ -519,33 +516,23 @@ const handleFastUrlJump = async () => {
 
 @keyframes infiniteUp {
 
-    from,
+    from {
+        transform: translate(0, 70%);
+    }
+
     to {
-        transform: 0;
-    }
-
-    33% {
-        transform: translate(0, -100%);
-    }
-
-    66% {
-        transform: translate(0, 100%);
+        transform: translate(0, -70%);
     }
 }
 
 @keyframes infiniteDown {
 
-    from,
+    from {
+        transform: translate(0, -70%);
+    }
+
     to {
-        transform: 0;
-    }
-
-    33% {
-        transform: translate(0, 100%);
-    }
-
-    66% {
-        transform: translate(0, -100%);
+        transform: translate(0, 70%);
     }
 }
 

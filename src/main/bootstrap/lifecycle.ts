@@ -1,6 +1,5 @@
 import { app, BrowserWindow, dialog } from 'electron';
 import { join } from 'node:path';
-import {debounce} from 'es-toolkit';
 import unhandled from 'electron-unhandled';
 import { setWindow } from '@/main/modules/window/window.service';
 import createMenu from '@/main/modules/menu/menu.service';
@@ -71,6 +70,8 @@ function setting() {
 async function createWindow() {
     win = new BrowserWindow({
         title: 'OSS Browser',
+        width: 1000,
+        height: 800,
         webPreferences: {
             spellcheck: false,
             preload,
@@ -78,14 +79,8 @@ async function createWindow() {
     });
 
     if (VITE_DEV_SERVER_URL) {
-        // #298
         win.loadURL(VITE_DEV_SERVER_URL);
-        // Open devTool if the app is not packaged
-        // win.webContents.openDevTools();
     } else {
         win.loadFile(indexHtml);
     }
-    win.on('resize', debounce(() => {
-        win.webContents.reload();
-    }, 500));
 }

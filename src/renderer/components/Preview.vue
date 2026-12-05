@@ -92,12 +92,11 @@ const handleCommand = (cmd: string) => {
 <style lang="scss" scoped>
 .center {
     text-align: center;
+    border-radius: 4px;
 }
 .img-dialog-preview {
     max-width: 100%;
-}
-.table-preview-img {
-    max-width: 100px;
+    border-radius: 4px;
 }
 .file-content {
     max-height: 50vh;

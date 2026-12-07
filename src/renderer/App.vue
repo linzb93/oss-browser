@@ -187,7 +187,6 @@
 import { ref, onBeforeMount, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
-import axios from 'axios';
 import { isNil } from 'es-toolkit';
 import { Folder, ArrowDown, Setting as SettingIcon, Sort, User, Top, Bottom, List, Picture } from '@element-plus/icons-vue';
 import AccountPane from '@/renderer/components/AccountPane.vue';

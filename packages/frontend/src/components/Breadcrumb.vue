@@ -28,8 +28,8 @@
 
 <script setup lang="ts">
 import { Folder, ArrowRight, HomeFilled, Back } from '@element-plus/icons-vue';
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
-import { useOSSStore } from '@/renderer/hooks/service/useOSS';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
+import { useOSSStore } from '@/hooks/service/useOSS';
 const { getOSSList } = useOSSStore();
 const { breadcrumb, setIndex, pop } = useBreadcrumb();
 

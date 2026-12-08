@@ -1,0 +1,36 @@
+{
+    "name": "@oss-browser/frontend",
+    "version": "5.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "report": "vite build --mode report",
+        "preview": "vite preview",
+        "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "@element-plus/icons-vue": "^2.3.2",
+        "@linzb93/utils": "^0.0.14",
+        "@oss-browser/shared": "^5.0.0",
+        "axios": "^1.7.9",
+        "dayjs": "1.11.13",
+        "element-plus": "^2.14.5",
+        "es-toolkit": "^1.52.0",
+        "vue": "^3.5.35"
+    },
+    "devDependencies": {
+        "@vitejs/plugin-vue": "^6.0.7",
+        "@vue/test-utils": "^2.4.6",
+        "jsdom": "^28.1.0",
+        "rollup-plugin-visualizer": "^6.0.11",
+        "sass": "^1.74.1",
+        "vite": "^7.2.6",
+        "vite-plugin-cdn-import": "^1.0.1",
+        "vitest": "^4.0.16",
+        "vue-tsc": "^3.3.3"
+    }
+}

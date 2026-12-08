@@ -1,5 +1,5 @@
-import { request } from '@/renderer/utils/request';
-import type { TemplateItem } from '@/shared/types';
+import { request } from '@/utils/request';
+import type { TemplateItem } from '@oss-browser/shared';
 /**
  * 获取模板详情
  * @param {object} data - 包含模板ID的对象

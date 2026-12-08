@@ -1,15 +1,15 @@
 import { app, BrowserWindow, dialog } from 'electron';
 import { join } from 'node:path';
 import unhandled from 'electron-unhandled';
-import { setWindow } from '@/main/modules/window/window.service';
-import createMenu from '@/main/modules/menu/menu.service';
-import createContextMenu from '@/main/modules/menu/contextMenu.service';
+import { setWindow } from '@/modules/window/window.service';
+import createMenu from '@/modules/menu/menu.service';
+import createContextMenu from '@/modules/menu/contextMenu.service';
 import * as historyService from '../modules/history/history.service';
-import * as ossService from '@/main/modules/oss/oss.service';
+import * as ossService from '@/modules/oss/oss.service';
 import AliOSS from '../modules/oss/adapter/Ali/Impl';
 import { registerApi } from '../api/index';
-import { closeDatabase, initDatabase } from '@/main/infra/db';
-import { __dirname, RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/main/shared/constants/path';
+import { closeDatabase, initDatabase } from '@/infra/db';
+import { __dirname, RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/shared/constants/path';
 
 let win: BrowserWindow;
 

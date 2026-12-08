@@ -1,5 +1,5 @@
-import { request } from '@/renderer/utils/request';
-import type { SettingInfo } from '@/shared/types';
+import { request } from '@/utils/request';
+import type { SettingInfo } from '@oss-browser/shared';
 
 /**
  * 获取用户设置

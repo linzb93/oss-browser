@@ -31,13 +31,13 @@
 </template>
 
 <script setup lang="ts">
-import pathUtil from '@/renderer/utils/path';
+import pathUtil from '@/utils/path';
 import { ref, watch } from 'vue';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
-import type { HistoryItem } from '@/shared/types';
+import { useAccount } from '@/hooks/service/useAccount';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
+import type { HistoryItem } from '@oss-browser/shared';
 const { currentAccount } = useAccount();
-import { getHistoryList, removeHistory } from '@/renderer/api';
+import { getHistoryList, removeHistory } from '@/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 const visible = defineModel<boolean>('visible', { required: true, default: false });
 const pageQuery = ref({

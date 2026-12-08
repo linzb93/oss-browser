@@ -1,8 +1,8 @@
 import { ipcMain } from 'electron';
 import { OssConfig } from 'ali-oss';
-import * as ossService from '@/main/modules/oss/oss.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
-import { AddOptions } from '@/main/modules/oss/oss.dto';
+import * as ossService from '@/modules/oss/oss.service';
+import formatResponse from '@/shared/utils/formatResponse';
+import { AddOptions } from '@/modules/oss/oss.dto';
 
 export const registerOssController = () => {
     ipcMain.handle('oss:get-list', (event, dataStr: string) => getFileList(dataStr));

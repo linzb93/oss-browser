@@ -2,11 +2,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import ElementPlus, { ElMessage } from 'element-plus';
-import { saveSetting } from '@/renderer/api';
-import { useSettingStore } from '@/renderer/hooks/common/useSetting';
+import { saveSetting } from '@/api';
+import { useSettingStore } from '@/hooks/common/useSetting';
 import General from './General.vue';
 
-vi.mock('@/renderer/api', () => ({
+vi.mock('@/api', () => ({
     getSetting: vi.fn(),
     saveSetting: vi.fn(),
 }));

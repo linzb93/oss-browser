@@ -20,7 +20,7 @@ import { ref, watch } from 'vue';
 import UploadHistory from './UploadHistory.vue';
 import FileUpload from './FileUpload.vue';
 import FileDownload from './FileDownload.vue';
-import { useDownload } from '@/renderer/hooks/service/useDownload';
+import { useDownload } from '@/hooks/service/useDownload';
 
 const visible = defineModel<boolean>('visible', { required: true, default: false });
 

@@ -24,7 +24,7 @@
 
 <script setup lang="ts">
 import { readonly } from 'vue';
-import { useTemplate } from '@/renderer/hooks/service/useTemplate';
+import { useTemplate } from '@/hooks/service/useTemplate';
 
 const { visible, form, saveAction, close, closed } = useTemplate();
 const rules = readonly({});

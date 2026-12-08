@@ -32,15 +32,15 @@
 </template>
 
 <script setup lang="ts">
-import pathUtil from '@/renderer/utils/path';
+import pathUtil from '@/utils/path';
 import { onMounted, ref } from 'vue';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
-import type { HistoryItem } from '@/shared/types';
-import { isPic } from '@/renderer/utils/picture';
+import { useAccount } from '@/hooks/service/useAccount';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
+import type { HistoryItem } from '@oss-browser/shared';
+import { isPic } from '@/utils/picture';
 
 const { currentAccount } = useAccount();
-import { getHistoryList, removeHistory } from '@/renderer/api';
+import { getHistoryList, removeHistory } from '@/api';
 import { ElMessage, ElMessageBox } from 'element-plus';
 const pageQuery = ref({
     pageSize: 10,

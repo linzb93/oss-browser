@@ -1,4 +1,4 @@
-import { HTTP_STATUS } from '@/main/shared/constants/http';
+import { HTTP_STATUS } from '@/shared/constants/http';
 
 /**
  * 格式化响应结果，捕获回调函数中的异常并统一返回格式

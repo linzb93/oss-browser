@@ -1,4 +1,4 @@
-import type { DownloadProgressItem } from '@/shared/types/oss';
+import type { DownloadProgressItem } from '@oss-browser/shared';
 
 /**
  * 推送给渲染层的下载明细条数上限。

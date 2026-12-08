@@ -47,13 +47,13 @@
 <script setup lang="ts">
 import { watch, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { AccountItem } from '@/shared/types';
-import { removeAccount } from '@/renderer/api';
-import { useOSSStore } from '@/renderer/hooks/service/useOSS';
-import { useSettingStore } from '@/renderer/hooks/common/useSetting';
+import { useAccount } from '@/hooks/service/useAccount';
+import type { AccountItem } from '@oss-browser/shared';
+import { removeAccount } from '@/api';
+import { useOSSStore } from '@/hooks/service/useOSS';
+import { useSettingStore } from '@/hooks/common/useSetting';
 
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
 const { setTableLoading } = useOSSStore();
 const { setPath } = useBreadcrumb();
 const { setting, getSetting } = useSettingStore();

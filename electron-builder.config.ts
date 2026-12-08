@@ -75,9 +75,11 @@ const config: Configuration = {
     directories: {
         output: 'release/${version}',
     },
-    // 渲染进程产物 + 主进程/预加载产物；
-    // 生产依赖（dependencies）由 electron-builder 自动收集进 asar。
-    files: ['dist', 'dist-electron'],
+    // 各子项目在自己的目录下产出 dist：
+    // - packages/frontend/dist：渲染进程产物（含 dist/lib 下的 vue / element-plus）
+    // - packages/backend/dist：主进程（main）与预加载（preload）产物
+    // 生产依赖（dependencies）由 electron-builder 依据根 package.json 的依赖树自动收集进 asar。
+    files: ['packages/frontend/dist', 'packages/backend/dist'],
     afterPack: 'scripts/after-pack.mjs',
     mac: {
         target: ['dmg'],

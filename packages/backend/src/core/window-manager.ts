@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { BrowserWindow } from 'electron';
 
-import { RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/main/shared/constants/path';
+import { RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/shared/constants/path';
 let mainWindow: BrowserWindow;
 export const windowManager = {
     createMainWindow() {

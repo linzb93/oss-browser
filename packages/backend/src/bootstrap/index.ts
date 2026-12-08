@@ -1,7 +1,7 @@
 import { app } from 'electron';
 import unhandled from 'electron-unhandled';
 import { createApp } from './lifecycle';
-import { RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/main/shared/constants/path';
+import { RENDERER_DIST, VITE_DEV_SERVER_URL } from '@/shared/constants/path';
 export { RENDERER_DIST, VITE_DEV_SERVER_URL };
 
 unhandled();

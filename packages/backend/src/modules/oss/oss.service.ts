@@ -3,7 +3,7 @@ import { Readable } from 'node:stream';
 import fs from 'fs-extra';
 import { interval, Subject, takeUntil, map } from 'rxjs';
 import { cloneDeep } from 'es-toolkit';
-import { AliOssClient, OssConfig } from '@/main/infra/ali-oss';
+import { AliOssClient, OssConfig } from '@/infra/ali-oss';
 import slash from 'slash';
 import App from './adapter/Base';
 import { type FileItem } from '../../types/vo';

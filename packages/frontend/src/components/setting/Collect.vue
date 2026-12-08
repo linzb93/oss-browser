@@ -29,11 +29,11 @@
 import { ref, onMounted } from 'vue';
 import { cloneDeep, omit } from 'es-toolkit';
 import { ElMessage } from 'element-plus';
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
-import { CollectItem } from '@/shared/types';
-import { getCollect, setCollect } from '@/renderer/api';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
+import type { CollectItem } from '@oss-browser/shared';
+import { getCollect, setCollect } from '@/api';
 import { Edit, Delete, Right } from '@element-plus/icons-vue';
-import { useOSSStore } from '@/renderer/hooks/service/useOSS';
+import { useOSSStore } from '@/hooks/service/useOSS';
 
 const { setPath } = useBreadcrumb();
 const { getOSSList } = useOSSStore();
@@ -88,7 +88,7 @@ const enter = (item: FormCollectItem) => {
 };
 </script>
 <style lang="scss" scoped>
-@use '@/renderer/styles/mixin.scss' as *;
+@use '@/styles/mixin.scss' as *;
 
 li {
     font-size: 16px;

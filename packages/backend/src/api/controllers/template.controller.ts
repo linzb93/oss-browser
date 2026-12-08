@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
-import * as templateService from '@/main/modules/template/template.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
+import * as templateService from '@/modules/template/template.service';
+import formatResponse from '@/shared/utils/formatResponse';
 import { Database } from '../../types/api';
 export const registerTemplateController = () => {
     ipcMain.handle('template:get-detail', (event, dataStr: string) => getDetail(dataStr));

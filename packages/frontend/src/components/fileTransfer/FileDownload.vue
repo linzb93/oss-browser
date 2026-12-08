@@ -70,11 +70,11 @@
 
 <script setup lang="ts">
 import { Check, WarningFilled } from '@element-plus/icons-vue';
-import { requestActions } from '@/renderer/utils/request';
-import pathUtil from '@/renderer/utils/path';
-import { getSize } from '@/renderer/utils/size';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { useDownload } from '@/renderer/hooks/service/useDownload';
+import { requestActions } from '@/utils/request';
+import pathUtil from '@/utils/path';
+import { getSize } from '@/utils/size';
+import { useAccount } from '@/hooks/service/useAccount';
+import { useDownload } from '@/hooks/service/useDownload';
 
 const { currentAccount } = useAccount();
 const { downloadingList, downloadSavedPath, downloadSummary } = useDownload();

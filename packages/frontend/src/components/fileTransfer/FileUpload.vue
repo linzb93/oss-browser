@@ -49,11 +49,11 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import { ElMessage } from 'element-plus';
 import { Check } from '@element-plus/icons-vue';
-import { requestActions } from '@/renderer/utils/request';
-import pathUtils from '@/renderer/utils/path';
-import { getSize } from '@/renderer/utils/size';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { handleMainPost } from '@/renderer/utils';
+import { requestActions } from '@/utils/request';
+import pathUtils from '@/utils/path';
+import { getSize } from '@/utils/size';
+import { useAccount } from '@/hooks/service/useAccount';
+import { handleMainPost } from '@/utils';
 
 const emit = defineEmits(['refresh']);
 

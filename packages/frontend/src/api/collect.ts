@@ -1,5 +1,5 @@
-import { request } from '@/renderer/utils/request';
-import type { CollectItem } from '@/shared/types';
+import { request } from '@/utils/request';
+import type { CollectItem } from '@oss-browser/shared';
 
 /**
  * 获取收藏列表

@@ -1,7 +1,7 @@
 import { ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { request } from '@/renderer/utils/request';
-import type { DownloadProgressItem, DownloadProgressPayload } from '@/shared/types';
+import { request } from '@/utils/request';
+import type { DownloadProgressItem, DownloadProgressPayload } from '@oss-browser/shared';
 
 /**
  * 下载状态（单文件、目录、批量下载共用）

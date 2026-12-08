@@ -59,12 +59,12 @@
 import { ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { Check } from '@element-plus/icons-vue';
-import { request, requestActions } from '@/renderer/utils/request';
-import pathUtils from '@/renderer/utils/path';
-import { getSize } from '@/renderer/utils/size';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { useTransfer } from '@/renderer/hooks/service/useTransfer';
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
+import { request, requestActions } from '@/utils/request';
+import pathUtils from '@/utils/path';
+import { getSize } from '@/utils/size';
+import { useAccount } from '@/hooks/service/useAccount';
+import { useTransfer } from '@/hooks/service/useTransfer';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
 
 const emit = defineEmits(['refresh']);
 const visible = defineModel<boolean>('visible', { required: true, default: false });

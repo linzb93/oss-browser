@@ -34,8 +34,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { usePreview } from '@/renderer/hooks/service/usePreview';
-import { requestActions } from '@/renderer/utils/request';
+import { usePreview } from '@/hooks/service/usePreview';
+import { requestActions } from '@/utils/request';
 import { ArrowDown } from '@element-plus/icons-vue';
 const { imgPreview, textPreview, changeBgColor } = usePreview();
 

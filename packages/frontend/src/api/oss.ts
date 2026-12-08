@@ -1,11 +1,11 @@
-import { request } from '@/renderer/utils/request';
+import { request } from '@/utils/request';
 import type {
     AddParams,
     AccountItem,
     BucketItem,
     GetOSSListParams,
     GetOSSListResponse,
-} from '@/shared/types';
+} from '@oss-browser/shared';
 
 /**
  * 获取文件列表

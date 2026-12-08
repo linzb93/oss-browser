@@ -189,25 +189,25 @@ import { ElMessage, ElMessageBox } from 'element-plus';
 import dayjs from 'dayjs';
 import { isNil } from 'es-toolkit';
 import { Folder, ArrowDown, Setting as SettingIcon, Sort, User, Top, Bottom, List, Picture } from '@element-plus/icons-vue';
-import AccountPane from '@/renderer/components/AccountPane.vue';
-import AddAccountDialog from '@/renderer/components/AddAccountDialog.vue';
-import Breadcrumb from '@/renderer/components/Breadcrumb.vue';
-import FileTypeIcon from '@/renderer/components/FileTypeIcon.vue';
-import UiPagination from '@/renderer/components/ui/Pagination.vue';
-import { requestActions } from '@/renderer/utils/request';
-import DeleteConfirm from '@/renderer/components/DeleteConfirm.vue';
-import UploadHistory from '@/renderer/components/UploadHistory.vue';
-import CollectPane from '@/renderer/components/CollectPane.vue';
-import PreviewDialog from '@/renderer/components/Preview.vue';
-import { handleMainPost } from '@/renderer/utils';
-import { getSize } from '@/renderer/utils/size';
-import pathUtil from '@/renderer/utils/path';
-import { isURL, isUrlAccessable } from '@/renderer/utils/web';
-import { restoreExtension } from '@/renderer/utils/name';
-import { isPic } from '@/renderer/utils/picture';
-import { addCollect, setHome, copyOnlineFile as apiCopyOnlineFile } from '@/renderer/api';
-import { useSettingStore } from '@/renderer/hooks/common/useSetting';
-import { useBreadcrumb } from '@/renderer/hooks/common/useBreadcrumb';
+import AccountPane from '@/components/AccountPane.vue';
+import AddAccountDialog from '@/components/AddAccountDialog.vue';
+import Breadcrumb from '@/components/Breadcrumb.vue';
+import FileTypeIcon from '@/components/FileTypeIcon.vue';
+import UiPagination from '@/components/ui/Pagination.vue';
+import { requestActions } from '@/utils/request';
+import DeleteConfirm from '@/components/DeleteConfirm.vue';
+import UploadHistory from '@/components/UploadHistory.vue';
+import CollectPane from '@/components/CollectPane.vue';
+import PreviewDialog from '@/components/Preview.vue';
+import { handleMainPost } from '@/utils';
+import { getSize } from '@/utils/size';
+import pathUtil from '@/utils/path';
+import { isURL, isUrlAccessable } from '@/utils/web';
+import { restoreExtension } from '@/utils/name';
+import { isPic } from '@/utils/picture';
+import { addCollect, setHome, copyOnlineFile as apiCopyOnlineFile } from '@/api';
+import { useSettingStore } from '@/hooks/common/useSetting';
+import { useBreadcrumb } from '@/hooks/common/useBreadcrumb';
 import {
     useOSSStore,
     batchCommand,
@@ -216,17 +216,17 @@ import {
     getStyle,
     copyFile,
     renameFile,
-} from '@/renderer/hooks/service/useOSS';
-import { useAccount } from '@/renderer/hooks/service/useAccount';
-import { useTransfer } from '@/renderer/hooks/service/useTransfer';
-import { useDownload } from '@/renderer/hooks/service/useDownload';
-import type { BatchCommandKey } from '@/renderer/hooks/service/useOSS';
-import { usePreview } from '@/renderer/hooks/service/usePreview';
-import { useTemplate } from '@/renderer/hooks/service/useTemplate';
-import { ExtraTableItem, AccountItem } from '@/shared/types';
-import FileTransferDialog from '@/renderer/components/fileTransfer/Dialog.vue';
-import SettingDialog from '@/renderer/components/setting/Dialog.vue';
-import CopyOnlineFile from '@/renderer/components/CopyOnlineFile.vue';
+} from '@/hooks/service/useOSS';
+import { useAccount } from '@/hooks/service/useAccount';
+import { useTransfer } from '@/hooks/service/useTransfer';
+import { useDownload } from '@/hooks/service/useDownload';
+import type { BatchCommandKey } from '@/hooks/service/useOSS';
+import { usePreview } from '@/hooks/service/usePreview';
+import { useTemplate } from '@/hooks/service/useTemplate';
+import type { ExtraTableItem, AccountItem } from '@oss-browser/shared';
+import FileTransferDialog from '@/components/fileTransfer/Dialog.vue';
+import SettingDialog from '@/components/setting/Dialog.vue';
+import CopyOnlineFile from '@/components/CopyOnlineFile.vue';
 
 const { openPreview } = usePreview();
 const { ossList, getOSSList, setPageSize, tableLoading, currentPage, pageSize, pageSizes, hasNext, hasPrev } =
@@ -479,7 +479,7 @@ const handleFastUrlJump = async () => {
 };
 </script>
 <style lang="scss" scoped>
-@use '@/renderer/styles/mixin.scss' as *;
+@use '@/styles/mixin.scss' as *;
 
 .sidebar {
     height: 100vh;

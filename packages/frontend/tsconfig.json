@@ -1,0 +1,22 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "baseUrl": ".",
+        "types": ["vite/client"],
+        "paths": {
+            "@/*": ["src/*"],
+            "@oss-browser/shared": ["../shared/src/index.ts"]
+        }
+    },
+    "include": [
+        "src/**/*.ts",
+        "src/**/*.vue",
+        "src/**/*.d.ts",
+        "vite.config.ts",
+        "vitest.config.ts"
+    ],
+    "vueCompilerOptions": {
+        "target": 3
+    },
+    "exclude": ["dist", "node_modules"]
+}

@@ -50,11 +50,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import { ElMessage } from 'element-plus';
-import TemplateEditor from '@/renderer/components/TemplateEditor.vue';
-import { useTemplate } from '@/renderer/hooks/service/useTemplate';
-import { useSettingStore } from '@/renderer/hooks/common/useSetting';
+import TemplateEditor from '@/components/TemplateEditor.vue';
+import { useTemplate } from '@/hooks/service/useTemplate';
+import { useSettingStore } from '@/hooks/common/useSetting';
 import { Edit, Remove } from '@element-plus/icons-vue';
-import type { SettingInfo } from '@/shared/types';
+import type { SettingInfo } from '@oss-browser/shared';
 import {cloneDeep} from 'es-toolkit';
 const { getList: getTemplates, templates, openDialog: addTemplate, removeItem: removeTemplate } = useTemplate();
 

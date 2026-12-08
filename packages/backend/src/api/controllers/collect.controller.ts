@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
-import * as collectService from '@/main/modules/collect/collect.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
+import * as collectService from '@/modules/collect/collect.service';
+import formatResponse from '@/shared/utils/formatResponse';
 import { Database } from '../../types/api';
 
 export const registerCollectController = () => {

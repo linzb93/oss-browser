@@ -1,5 +1,5 @@
-import { request } from '@/renderer/utils/request';
-import type { AccountItem } from '@/shared/types';
+import { request } from '@/utils/request';
+import type { AccountItem } from '@oss-browser/shared';
 
 /**
  * 获取账号列表

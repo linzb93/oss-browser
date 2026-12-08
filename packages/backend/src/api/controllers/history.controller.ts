@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
-import * as historyService from '@/main/modules/history/history.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
+import * as historyService from '@/modules/history/history.service';
+import formatResponse from '@/shared/utils/formatResponse';
 import { IPage } from '../../types/vo';
 
 export const registerHistoryController = () => {

@@ -11,7 +11,7 @@
 
 <script setup lang="ts">
 import { ElMessage } from 'element-plus';
-import { useSettingStore } from '@/renderer/hooks/common/useSetting';
+import { useSettingStore } from '@/hooks/common/useSetting';
 
 const { setting, updateSetting } = useSettingStore();
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ElMessage } from 'element-plus';
-import type { DownloadProgressPayload } from '@/shared/types';
+import type { DownloadProgressPayload } from '@oss-browser/shared';
 import { downloadTargets, useDownload } from './useDownload';
 
 vi.mock('element-plus', () => ({

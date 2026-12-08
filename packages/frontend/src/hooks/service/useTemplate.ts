@@ -8,9 +8,9 @@ import {
     editTemplateItem,
     removeTemplateItem,
     copyTemplate,
-} from '@/renderer/api';
+} from '@/api';
 import { useSettingStore } from '../common/useSetting';
-import { TemplateItem } from '@/shared/types';
+import type { TemplateItem } from '@oss-browser/shared';
 
 const { setting } = useSettingStore();
 

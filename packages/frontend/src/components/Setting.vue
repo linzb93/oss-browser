@@ -58,11 +58,11 @@
 import { ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { cloneDeep } from 'es-toolkit';
-import TemplateEditor from '@/renderer/components/TemplateEditor.vue';
-import { useTemplate } from '@/renderer/hooks/service/useTemplate';
-import { useSettingStore } from '@/renderer/hooks/common/useSetting';
+import TemplateEditor from '@/components/TemplateEditor.vue';
+import { useTemplate } from '@/hooks/service/useTemplate';
+import { useSettingStore } from '@/hooks/common/useSetting';
 import { Edit, Remove } from '@element-plus/icons-vue';
-import type { SettingInfo } from '@/shared/types';
+import type { SettingInfo } from '@oss-browser/shared';
 const { getList: getTemplates, templates, openDialog: addTemplate, removeItem: removeTemplate } = useTemplate();
 
 const { saveSetting, setting } = useSettingStore();

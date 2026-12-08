@@ -42,10 +42,10 @@
 
 <script setup lang="ts">
 import { ref,watch } from 'vue';
-import type { AccountItem, BucketItem } from '@/shared/types';
+import type { AccountItem, BucketItem } from '@oss-browser/shared';
 import { ElMessage } from 'element-plus';
 import type { FormInstance, FormRules } from 'element-plus';
-import { getBuckets as apiGetBuckets } from '@/renderer/api';
+import { getBuckets as apiGetBuckets } from '@/api';
 import { useAccount } from '../hooks/service/useAccount';
 
 const props = defineProps<{

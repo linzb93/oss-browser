@@ -1,6 +1,6 @@
 import { ref } from 'vue';
-import { getSetting as getSettingApi, saveSetting as saveSettingApi } from '@/renderer/api';
-import type { SettingInfo } from '@/shared/types';
+import { getSetting as getSettingApi, saveSetting as saveSettingApi } from '@/api';
+import type { SettingInfo } from '@oss-browser/shared';
 
 /**
  * 设置项默认值，与主进程保持一致

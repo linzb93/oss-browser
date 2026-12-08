@@ -7,8 +7,8 @@ import { defaultSetting } from '../../infra/db/defaults';
 import { Account, Setting } from '../../infra/db/entities';
 import { getDefaultAppId as getMetaDefaultAppId, setDefaultAppId as setMetaDefaultAppId } from '../../infra/db/meta';
 import { Database } from '../../types/api';
-import { validate } from '@/main/modules/oss/oss.service';
-import * as ossService from '@/main/modules/oss/oss.service';
+import { validate } from '@/modules/oss/oss.service';
+import * as ossService from '@/modules/oss/oss.service';
 import { accountEvents } from './events';
 
 /**

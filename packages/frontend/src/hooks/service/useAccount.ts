@@ -1,6 +1,6 @@
 import { ref, computed, onMounted } from 'vue';
 import { isEmptyObject } from '@linzb93/utils';
-import { AccountItem } from '@/shared/types/account';
+import type { AccountItem } from '@oss-browser/shared';
 import { useSettingStore } from '../common/useSetting';
 import {
     getAppDefaultId,
@@ -8,7 +8,7 @@ import {
     getAccountList as getAccountListApi,
     setAppDefaultId,
     saveAccount as saveAccountApi,
-} from '@/renderer/api';
+} from '@/api';
 
 const { getSetting } = useSettingStore();
 

@@ -1,12 +1,12 @@
 import { ref, h } from "vue";
 import { ElMessageBox, ElMessage } from "element-plus";
-import MsgBoxFileList from "@/renderer/components/FileList.vue";
-import AskDeleteSource from "@/renderer/components/AskDeleteSource.vue";
-import { type TableItem, type UploadedTableItem } from "@/shared/types";
-import { removeLocalFiles, uploadFiles } from "@/renderer/api";
-import { useBreadcrumb } from "@/renderer/hooks/common/useBreadcrumb";
-import { useSettingStore } from "@/renderer/hooks/common/useSetting";
-import { handleMainPost } from "@/renderer/utils";
+import MsgBoxFileList from "@/components/FileList.vue";
+import AskDeleteSource from "@/components/AskDeleteSource.vue";
+import type { TableItem, UploadedTableItem } from "@oss-browser/shared";
+import { removeLocalFiles, uploadFiles } from "@/api";
+import { useBreadcrumb } from "@/hooks/common/useBreadcrumb";
+import { useSettingStore } from "@/hooks/common/useSetting";
+import { handleMainPost } from "@/utils";
 
 const { fullPath } = useBreadcrumb();
 const active = ref(false);

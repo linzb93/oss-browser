@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { DownloadProgressItem } from '@/shared/types/oss';
+import type { DownloadProgressItem } from '@oss-browser/shared';
 import { DETAIL_LIMIT, commonDirPrefix, summarizeDownload, toParentDir, toRelativePath } from './download';
 
 const createItem = (data: Partial<DownloadProgressItem> = {}): DownloadProgressItem => ({

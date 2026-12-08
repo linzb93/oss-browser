@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
-import * as utilService from '@/main/modules/util/util.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
+import * as utilService from '@/modules/util/util.service';
+import formatResponse from '@/shared/utils/formatResponse';
 
 export const registerUtilController = () => {
     ipcMain.handle('util:copy', (event, dataStr: string) => copy(dataStr));

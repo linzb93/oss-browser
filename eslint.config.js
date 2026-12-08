@@ -44,7 +44,9 @@ const tsConfigs = tsPlugin.configs['flat/recommended'].map((config) => ({
             ecmaVersion: 'latest',
             sourceType: 'module',
             extraFileExtensions: ['.vue'],
-            project: path.join(__dirname, 'tsconfig.json'),
+            // monorepo：每个子项目都有自己的 tsconfig.json，
+            // 用 projectService 让 typescript-eslint 自动为每个文件找到最近的 tsconfig。
+            projectService: true,
             tsconfigRootDir: __dirname,
         },
     },
@@ -94,7 +96,7 @@ export default [
     {
         ignores: [
             'dist/**',
-            'dist-electron/**',
+            'packages/*/dist/**',
             'release/**',
             'node_modules/**',
             'coverage/**',
@@ -182,7 +184,7 @@ export default [
 
     {
         // 渲染进程只能通过 preload 暴露的桥调用主进程能力
-        files: ['src/renderer/**/*.{ts,vue}'],
+        files: ['packages/frontend/src/**/*.{ts,vue}'],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -191,12 +193,12 @@ export default [
                         {
                             name: 'electron',
                             allowTypeImports: true,
-                            message: '渲染进程请通过 src/helpers/request.ts 调用 IPC（preload 已暴露 window.ipcRenderer）。',
+                            message: '渲染进程请通过 request 层调用 IPC（preload 已暴露 window.ipcRenderer）。',
                         },
                         {
                             name: 'electron/renderer',
                             allowTypeImports: true,
-                            message: '渲染进程请通过 src/helpers/request.ts 调用 IPC（preload 已暴露 window.ipcRenderer）。',
+                            message: '渲染进程请通过 request 层调用 IPC（preload 已暴露 window.ipcRenderer）。',
                         },
                     ],
                 },

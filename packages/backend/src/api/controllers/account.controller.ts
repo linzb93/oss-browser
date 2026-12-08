@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
-import * as accountService from '@/main/modules/account/account.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
+import * as accountService from '@/modules/account/account.service';
+import formatResponse from '@/shared/utils/formatResponse';
 import { Database } from '../../types/api';
 export const registerAccountController = () => {
     ipcMain.handle('account:get-list', () => getList());

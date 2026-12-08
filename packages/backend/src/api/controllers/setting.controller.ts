@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
-import * as settingService from '@/main/modules/setting/setting.service';
-import formatResponse from '@/main/shared/utils/formatResponse';
+import * as settingService from '@/modules/setting/setting.service';
+import formatResponse from '@/shared/utils/formatResponse';
 import { Database } from '../../types/api';
 export const registerSettingController = () => {
     ipcMain.handle('setting:get', () => get());

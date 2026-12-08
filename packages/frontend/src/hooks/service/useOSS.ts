@@ -1,21 +1,21 @@
 import { ref, h } from 'vue';
 import { sleep } from '@linzb93/utils';
-import type { TableItem, ExtraTableItem } from '@/shared/types';
-import MsgBoxFileList from '@/renderer/components/FileList.vue';
+import type { TableItem, ExtraTableItem } from '@oss-browser/shared';
+import MsgBoxFileList from '@/components/FileList.vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
-import { requestActions, request } from '@/renderer/utils/request';
+import { requestActions, request } from '@/utils/request';
 import {
     getOSSList as apiGetOSSList,
     addDirectory,
     deleteItem as deleteItemApi,
     copyTemplate,
     renameFile as apiRenameFile,
-} from '@/renderer/api';
+} from '@/api';
 import { useBreadcrumb } from '../common/useBreadcrumb';
 import { downloadTargets } from './useDownload';
-import { scrollTo } from '@/renderer/utils/scroll-to';
-import { getSize } from '@/renderer/utils/size';
-import { restoreExtension } from '@/renderer/utils/name';
+import { scrollTo } from '@/utils/scroll-to';
+import { getSize } from '@/utils/size';
+import { restoreExtension } from '@/utils/name';
 
 const { fullPath } = useBreadcrumb();
 export type BatchCommandKey = 'download' | 'delete' | 'copy';

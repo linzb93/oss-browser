@@ -8,9 +8,9 @@ import { clipboard, dialog, shell } from 'electron';
 import pMap from 'p-map';
 import { castArray } from 'es-toolkit/compat';
 import { interval, Subject, takeUntil } from 'rxjs';
-import { getWindow, postRenderer } from '@/main/modules/window/window.service';
+import { getWindow, postRenderer } from '@/modules/window/window.service';
 import { summarizeDownload, type DownloadTarget } from './download';
-import type { DownloadProgressItem, DownloadProgressPayload } from '@/shared/types/oss';
+import type { DownloadProgressItem, DownloadProgressPayload } from '@oss-browser/shared';
 
 /**
  * 工具函数管理

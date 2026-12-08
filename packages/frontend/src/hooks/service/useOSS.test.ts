@@ -5,21 +5,21 @@ vi.mock('element-plus', () => ({
     ElMessageBox: vi.fn(),
 }));
 
-vi.mock('@/renderer/utils/request', () => ({
+vi.mock('@/utils/request', () => ({
     request: vi.fn().mockResolvedValue(null),
     requestActions: { copy: vi.fn() },
 }));
 
-vi.mock('@/renderer/utils/scroll-to', () => ({ scrollTo: vi.fn() }));
-vi.mock('@/renderer/utils/size', () => ({ getSize: () => '0 B' }));
-vi.mock('@/renderer/api', () => ({
+vi.mock('@/utils/scroll-to', () => ({ scrollTo: vi.fn() }));
+vi.mock('@/utils/size', () => ({ getSize: () => '0 B' }));
+vi.mock('@/api', () => ({
     getOSSList: vi.fn(),
     addDirectory: vi.fn(),
     deleteItem: vi.fn(),
     copyTemplate: vi.fn(),
 }));
 
-import { getOSSList as apiGetOSSList } from '@/renderer/api';
+import { getOSSList as apiGetOSSList } from '@/api';
 import { useBreadcrumb } from '../common/useBreadcrumb';
 import { useOSSStore } from './useOSS';
 

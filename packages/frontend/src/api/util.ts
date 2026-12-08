@@ -1,4 +1,4 @@
-import { request } from '@/renderer/utils/request';
+import { request } from '@/utils/request';
 
 /**
  * 删除本地文件或目录

@@ -1,8 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { type DataSource, type Repository } from 'typeorm';
-import { defaultSetting } from '@/infra/database/defaults';
-import { Setting, Template } from '@/infra/database/entities';
+import { defaultSetting } from '../setting/defaults';
+import { Setting } from '../setting/setting.entity';
+import { Template } from './template.entity';
 
 /**
  * 复制模板的访问层。

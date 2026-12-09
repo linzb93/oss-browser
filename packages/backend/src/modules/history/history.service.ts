@@ -3,10 +3,10 @@ import { Injectable, Logger, type OnApplicationBootstrap, type OnModuleDestroy }
 import dayjs from 'dayjs';
 import slash from 'slash';
 import { Subject, takeUntil } from 'rxjs';
-import { AppMetaRepository } from '@/infra/database/app-meta.repository';
 import { type Database } from '@/types/api';
 import { type IPage } from '@/types/vo';
-import { OssEventsService } from '../oss/oss.events';
+import { AppMetaRepository } from '../app-meta/app-meta.repository';
+import { OssEventsService } from '../oss/modules/events/oss.events';
 import { HistoryRepository } from './history.repository';
 
 /**

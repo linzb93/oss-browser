@@ -1,8 +1,8 @@
 import { Controller } from '@nestjs/common';
 import { Payload } from '@nestjs/microservices';
 import { IpcHandle } from '@doubleshot/nest-electron';
-import { type OssConfig } from '@/infra/ali-oss';
 import { type FileItem } from '@/types/vo';
+import { type OssConfig } from './clients/ali-oss';
 import {
     CopyFileDto,
     CopyOnlineFileDto,

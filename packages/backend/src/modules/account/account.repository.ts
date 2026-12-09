@@ -1,9 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { type DataSource, type Repository } from 'typeorm';
-import { defaultSetting } from '@/infra/database/defaults';
-import { Account, Setting } from '@/infra/database/entities';
-import { AppMetaRepository } from '@/infra/database/app-meta.repository';
+import { AppMetaRepository } from '../app-meta/app-meta.repository';
+import { defaultSetting } from '../setting/defaults';
+import { Setting } from '../setting/setting.entity';
+import { Account } from './account.entity';
 
 /**
  * 账号表的访问层。

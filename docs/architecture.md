@@ -59,7 +59,7 @@ graph TD
         Controllers["Controllers: @Controller + @IpcHandle"]
         Services["Services / Repositories"]
         Common["公共层: envelope / pipes / interceptors"]
-        Infra["基础设施: infra/database, infra/ali-oss"]
+        Infra["数据库引导: database-schema.ts"]
         WindowMenu["window (全局) / menu 模块"]
     end
 
@@ -87,13 +87,13 @@ graph TD
 | 目录/文件                          | 说明             | 关键类/函数                                                        |
 | :--------------------------------- | :--------------- | :----------------------------------------------------------------- |
 | `src/main.ts`                      | 主进程入口       | `NestFactory.createMicroservice` + `ElectronIpcTransport`          |
-| `src/app.module.ts`                | 根模块           | 装配 `ElectronModule`、`DatabaseModule` 与各业务模块                |
+| `src/app.module.ts`                | 根模块           | 用 `TypeOrmModule.forRootAsync`（`autoLoadEntities`）建立全局数据库连接，并装配 `ElectronModule` 与各业务模块 |
+| `src/database-schema.ts`           | 建表引导         | `BASE_SCHEMA_STATEMENTS`、`ensureBaseSchema`、`DatabaseSchemaService` |
 | `src/preload/index.ts`             | 预加载脚本入口   | `contextBridge.exposeInMainWorld`                                  |
 | `src/common/`                      | 公共层           | `envelope.ts`、`JsonPayloadPipe`、`ValidationPipe`、`ResponseEnvelopeInterceptor` |
-| `src/infra/database/`              | 数据库基础设施   | `DatabaseModule`、`DatabaseSchemaService`、`AppMetaRepository`、`entities/` |
-| `src/infra/ali-oss/`               | OSS 基础设施     | `AliOssClient`、`AliOssService`、`AliOssModule`                     |
-| `src/modules/<module>/`            | 业务模块         | `xxx.module.ts` / `xxx.controller.ts` / `xxx.service.ts` / `xxx.repository.ts` / `dto/` |
-| `src/modules/oss/`                 | OSS 核心模块     | `OssService`、`adapter/Base.ts`、`adapter/Ali/Impl.ts`、`oss.events.ts` |
+| `src/modules/<module>/`            | 业务模块         | `xxx.module.ts` / `xxx.controller.ts` / `xxx.service.ts` / `xxx.repository.ts` / `xxx.entity.ts` / `dto/` |
+| `src/modules/oss/`                 | OSS 核心模块     | `OssService`、`adapter/Base.ts`、`adapter/Ali/Impl.ts`、`modules/events/oss.events.ts` |
+| `src/modules/oss/clients/ali-oss/` | 阿里云 OSS 客户端 | `AliOssClient`、`AliOssService`、`AliOssModule`                     |
 | `src/modules/window/`              | 窗口模块         | `WindowModule`（`@Global()`）、`WindowService`、`create-main-window.ts` |
 | `src/modules/menu/`                | 菜单/右键菜单    | `MenuService`、`ContextMenuService`                                |
 | `src/shared/constants/`            | 常量             | `path.ts`（产物路径、userData、dev server URL）、`http.ts`          |

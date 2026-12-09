@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { AliOssClient, type OssConfig } from '@/infra/ali-oss';
+import { AliOssClient, type OssConfig } from './client';
 import { type Database } from '@/types/api';
 
 /**

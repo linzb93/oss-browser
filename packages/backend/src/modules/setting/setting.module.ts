@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { DatabaseModule } from '@/infra/database/database.module';
-import { Setting } from '@/infra/database/entities';
+import { AppMetaModule } from '../app-meta/app-meta.module';
 import { SettingController } from './setting.controller';
+import { Setting } from './setting.entity';
 import { SettingRepository } from './setting.repository';
 import { SettingService } from './setting.service';
 
@@ -12,7 +12,7 @@ import { SettingService } from './setting.service';
  * `SettingService` 对外导出：模板模块复制样式时需要读取当前设置。
  */
 @Module({
-    imports: [TypeOrmModule.forFeature([Setting]), DatabaseModule],
+    imports: [TypeOrmModule.forFeature([Setting]), AppMetaModule],
     controllers: [SettingController],
     providers: [SettingRepository, SettingService],
     exports: [SettingService],

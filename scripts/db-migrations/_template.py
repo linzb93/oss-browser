@@ -5,7 +5,7 @@
 2. 用事务包裹，出错回滚后抛出，执行器不会把它记为已执行；
 3. 尽量写成可重跑：CREATE TABLE IF NOT EXISTS / INSERT OR IGNORE / 先判断再改；
 4. 已经执行过的脚本不要再改，要修正就新加一个脚本；
-5. 表结构变了，记得同步 src/main/infra/db/entities/*.ts 与 src/main/types/api.d.ts。
+5. 表结构变了，记得同步 packages/backend/src/modules/*/*.entity.ts 与 packages/backend/src/types/api.d.ts。
 
 本地执行：python scripts/db-migrate.py
 只预览：  python scripts/db-migrate.py --dry-run

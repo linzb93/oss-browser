@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { type DataSource, type Repository } from 'typeorm';
-import { defaultSetting } from '@/infra/database/defaults';
-import { Setting } from '@/infra/database/entities';
 import { type Database } from '@/types/api';
+import { defaultSetting } from './defaults';
+import { Setting } from './setting.entity';
 
 /**
  * 账号级设置的访问层，每个账号一行。

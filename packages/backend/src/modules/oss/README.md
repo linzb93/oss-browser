@@ -18,11 +18,12 @@
 | [oss.module.ts](oss.module.ts) | **模块装配**。用 `useFactory` `new` 出适配器实例，并以 `OSS_ADAPTER` 令牌注入给 `OssService`。 |
 | [oss-adapter.ts](oss-adapter.ts) | **适配器依赖契约** `OssAdapterDeps`：适配器不是 Nest provider，创建时显式传入 `accountService` 与 `utilService`。 |
 | [oss.constants.ts](oss.constants.ts) | **注入令牌** `OSS_ADAPTER`。 |
-| [oss.events.ts](oss.events.ts) | **事件总线** `OssEventsService`，用 RxJS `Subject` 广播上传成功（`added$`）与删除（`removed$`）事件。 |
-| [oss-events.module.ts](oss-events.module.ts) | 单独的事件模块，供历史模块只依赖事件而不依赖整个 OSS 模块。 |
+| [modules/events/oss.events.ts](modules/events/oss.events.ts) | **事件总线** `OssEventsService`，用 RxJS `Subject` 广播上传成功（`added$`）与删除（`removed$`）事件。 |
+| [modules/events/oss-events.module.ts](modules/events/oss-events.module.ts) | 单独的事件模块，供历史模块只依赖事件而不依赖整个 OSS 模块。 |
 | [oss.dto.ts](oss.dto.ts) | **内部类型定义**：`AddOptions`（上传参数）、`IFileItem`、`AppConstructorOptions`、`BucketObject`。 |
 | [adapter/Base.ts](adapter/Base.ts) | **抽象基类** `BaseOss`，定义了所有 OSS 适配器必须实现的接口规范（如 `init`, `upload`, `download`, `getFileList` 等）。 |
 | [adapter/Ali/Impl.ts](adapter/Ali/Impl.ts) | **阿里云适配器**（`AliOssAdapter`），继承自 `BaseOss`，基于 `ali-oss` SDK 实现具体 OSS 操作，包含分片上传等底层处理。 |
+| [clients/ali-oss/](clients/ali-oss/) | **阿里云 SDK 客户端封装**：`AliOssClient`（SDK 包装）、`AliOssService`（凭据校验 / 拉取 bucket 列表）、`AliOssModule`（导出 `AliOssService`）。 |
 
 ## 3. 核心逻辑图解
 

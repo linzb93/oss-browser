@@ -1,4 +1,7 @@
+import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
+import { InjectDataSource } from '@nestjs/typeorm';
 import { type DataSource } from 'typeorm';
+import { dbPath } from './shared/constants/path';
 
 /**
  * 基础表结构：应用启动时保证这些表存在（新装机器 / 删库后重建用）。
@@ -93,5 +96,30 @@ export const BASE_SCHEMA_STATEMENTS: readonly string[] = [
 export async function ensureBaseSchema(dataSource: DataSource): Promise<void> {
     for (const sql of BASE_SCHEMA_STATEMENTS) {
         await dataSource.query(sql);
+    }
+}
+
+/**
+ * 数据库结构引导。
+ *
+ * 在 `onModuleInit` 阶段执行 `ensureBaseSchema`，保证各模块的
+ * `onApplicationBootstrap`（历史记录清理、OSS 适配器初始化等）读表前，
+ * 基础表已经存在。
+ *
+ * 连接关闭由 `@nestjs/typeorm` 的 TypeOrmCoreModule 在应用 shutdown 时处理。
+ */
+@Injectable()
+export class DatabaseSchemaService implements OnModuleInit {
+    private readonly logger = new Logger(DatabaseSchemaService.name);
+
+    constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+
+    /**
+     * 建出基础表结构（全部是 IF NOT EXISTS，重复执行安全）。
+     * @returns {Promise<void>}
+     */
+    async onModuleInit(): Promise<void> {
+        await ensureBaseSchema(this.dataSource);
+        this.logger.log(`SQLite 已就绪：${dbPath}`);
     }
 }

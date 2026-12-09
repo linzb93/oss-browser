@@ -22,7 +22,7 @@ History 模块负责管理和持久化对象存储（OSS）的操作历史记录
 - [history.repository.ts](history.repository.ts): 历史表访问层（分页查询、批量插入、按 id / 路径删除、清理过期）。
 - [history.module.ts](history.module.ts): 模块装配，依赖 `OssEventsModule` 的事件。
 - [dto/history.dto.ts](dto/history.dto.ts): 入参校验类（`HistoryPageDto`）。
-- [../../infra/database/entities/history.entity.ts](../../infra/database/entities/history.entity.ts): `history` 表实体。
+- [history.entity.ts](history.entity.ts): `history` 表实体。
 
 ## 3. 核心逻辑图解
 
@@ -78,5 +78,5 @@ sequenceDiagram
 2. **分页顺序**：`id` 是 SQLite 的自增主键（全局唯一、从 1 开始），比 `createTime`（秒级）更稳定，能保证同一秒内多条记录的顺序。
 3. **ID 生成**：由数据库自增分配，业务代码不再生成 uuid。
 4. **保留期**：`RETENTION_DAYS = 15`，在应用启动时（`onApplicationBootstrap`）清理；`create_time` 为空的遗留数据不参与清理。
-5. **事件依赖**：依赖 [../../infra/database](../../infra/database) 与 [../oss/oss.events.ts](../oss/oss.events.ts) 中的 `OssEventsService`（`added$` / `removed$`）。
+5. **事件依赖**：依赖 [history.repository.ts](history.repository.ts) 与 [../oss/modules/events/oss.events.ts](../oss/modules/events/oss.events.ts) 中的 `OssEventsService`（`added$` / `removed$`）。
 6. **路径处理**：记录路径时会用 `slash` 统一分隔符并处理路径拼接。

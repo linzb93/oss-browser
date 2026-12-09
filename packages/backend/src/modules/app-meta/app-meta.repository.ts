@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type EntityManager, type Repository } from 'typeorm';
-import { AppMeta } from './entities';
+import { AppMeta } from './app-meta.entity';
 
 /** 默认账号在 app_meta 中的键名 */
 const DEFAULT_APP_ID_KEY = 'defaultAppId';

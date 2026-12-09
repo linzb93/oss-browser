@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, type Repository } from 'typeorm';
-import { History } from '@/infra/database/entities';
+import { History } from './history.entity';
 
 /**
  * 上传历史的访问层。

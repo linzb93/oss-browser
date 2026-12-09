@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { type DataSource, type Repository } from 'typeorm';
-import { CollectItem } from '@/infra/database/entities';
 import { type Database } from '@/types/api';
+import { CollectItem } from './collect.entity';
 
 /**
  * 收藏项的访问层。

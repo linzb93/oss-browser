@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { AliOssService } from '@/infra/ali-oss/ali-oss.service';
-import { AppMetaRepository } from '@/infra/database/app-meta.repository';
 import { type Database } from '@/types/api';
+import { AliOssService } from '../oss/clients/ali-oss/ali-oss.service';
+import { AppMetaRepository } from '../app-meta/app-meta.repository';
 import { AccountRepository } from './account.repository';
 import { AccountEventsService } from './account.events';
 

@@ -9,7 +9,7 @@
 - [collect.repository.ts](collect.repository.ts): 收藏项访问层，负责任务的数据库读写（按 `position` 排序、整体覆盖替换）。
 - [collect.module.ts](collect.module.ts): 模块装配。
 - [dto/collect.dto.ts](dto/collect.dto.ts): 入参校验类（`AddCollectDto` / `CollectItemDto`）。
-- [../../infra/database/entities/collect.entity.ts](../../infra/database/entities/collect.entity.ts): `collect` 表实体。
+- [collect.entity.ts](collect.entity.ts): `collect` 表实体。
 
 ## 3. 核心逻辑图解
 

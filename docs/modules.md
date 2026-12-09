@@ -71,7 +71,7 @@ class AliOssAdapter extends BaseOss {
 - 管理账号级配置，如图片预览倍率、默认首页、复制模板 ID、上传后是否删除源文件等。
 
 ### 实现细节
-- 配置存储在 SQLite 的 `setting` 表中，每个账号一行（`account_id` 唯一），默认值来自 `infra/database/defaults.ts` 的 `defaultSetting`。
+- 配置存储在 SQLite 的 `setting` 表中，每个账号一行（`account_id` 唯一），默认值来自 `modules/setting/defaults.ts` 的 `defaultSetting`。
 - `setting.controller.ts` 声明 `get` / `save` / `setHome`；`setting.service.ts` 读取当前默认账号的设置，无账号或无记录时返回默认值；`setting.repository.ts` 负责按 `account_id` 查询与覆盖保存。
 - 前端通过 `hooks/common/useSetting.ts`（`useSettingStore`）获取配置，并根据配置调整 UI（如是否显示图片缩略图）。
 

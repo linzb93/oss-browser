@@ -3,7 +3,7 @@ import { IsInt, IsOptional, IsString } from 'class-validator';
 /**
  * 账号模块的 IPC 请求体定义。
  *
- * 只负责入参校验；持久化结构见 `infra/database/entities/account.entity.ts`。
+ * 只负责入参校验；持久化结构见 `modules/account/account.entity.ts`。
  */
 
 /**

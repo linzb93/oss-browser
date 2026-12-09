@@ -5,15 +5,15 @@ import fs from 'fs-extra';
 import { interval, Subject, takeUntil, map } from 'rxjs';
 import { cloneDeep } from 'es-toolkit';
 import slash from 'slash';
-import { AliOssService } from '@/infra/ali-oss/ali-oss.service';
-import { type OssConfig } from '@/infra/ali-oss';
 import { type FileItem } from '@/types/vo';
 import { AccountEventsService } from '../account/account.events';
 import { WindowService } from '../window/window.service';
+import BaseOss from './adapter/Base';
+import { type OssConfig } from './clients/ali-oss';
+import { AliOssService } from './clients/ali-oss/ali-oss.service';
+import { OssEventsService } from './modules/events/oss.events';
 import { type AddOptions } from './oss.dto';
 import { OSS_ADAPTER } from './oss.constants';
-import { OssEventsService } from './oss.events';
-import BaseOss from './adapter/Base';
 
 /**
  * fetch 响应体的类型（跟随当前运行环境里的 fetch 实现）

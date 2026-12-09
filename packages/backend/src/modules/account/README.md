@@ -10,9 +10,9 @@ Account 模块负责管理用户账户信息（增删改查）与默认账号 ID
 - [account.events.ts](account.events.ts): `AccountEventsService`，用 RxJS `Subject` 广播「当前账号切换」「默认账号变更」事件。
 - [account.module.ts](account.module.ts): 模块装配，导出 `AccountService` 与 `AccountEventsService` 供 OSS 模块使用。
 - [dto/account.dto.ts](dto/account.dto.ts): 入参校验类（`SaveAccountDto` / `SetCurrentAccountDto` / `AccountIdDto`）。
-- [../../infra/database/entities/account.entity.ts](../../infra/database/entities/account.entity.ts): `account` 表实体。
-- [../../infra/database/app-meta.repository.ts](../../infra/database/app-meta.repository.ts): `app_meta.defaultAppId` 的读写。
-- [../../infra/database/defaults.ts](../../infra/database/defaults.ts): `defaultSetting` 默认设置来源。
+- [account.entity.ts](account.entity.ts): `account` 表实体。
+- [../app-meta/app-meta.repository.ts](../app-meta/app-meta.repository.ts): `app_meta.defaultAppId` 的读写。
+- [../setting/defaults.ts](../setting/defaults.ts): `defaultSetting` 默认设置来源。
 
 ## 3. 核心逻辑图解
 
@@ -63,7 +63,7 @@ sequenceDiagram
 ```
 
 ## 4. 注意事项
-- **依赖关系**：本模块依赖 [../../infra/database](../../infra/database) 的 `AccountRepository` / `AppMetaRepository`，依赖 `AliOssService`（`src/infra/ali-oss/ali-oss.service.ts`）在保存前做密钥校验 (`validate`)。OSS 适配器的重新初始化不再由本模块直接调用，而是通过 `AccountEventsService` 的事件由 OSS 模块订阅完成。
+- **依赖关系**：本模块依赖 [../app-meta/app-meta.repository.ts](../app-meta/app-meta.repository.ts) 的 `AppMetaRepository` 与 [account.repository.ts](account.repository.ts)，依赖 `AliOssService`（[../oss/clients/ali-oss/ali-oss.service.ts](../oss/clients/ali-oss/ali-oss.service.ts)）在保存前做密钥校验 (`validate`)。OSS 适配器的重新初始化不再由本模块直接调用，而是通过 `AccountEventsService` 的事件由 OSS 模块订阅完成。
 - **ID 生成**：`account.id` 由 SQLite `AUTOINCREMENT` 生成；Python 迁移脚本会保留旧账号 id。
 - **删除账号**：外键 `ON DELETE CASCADE` 会级联删除该账号的 setting/收藏/模板/历史；删除当前默认账号时会把 `defaultAppId` 置 0。
-- **默认设置**：新账号会插入 [../../infra/database/defaults.ts](../../infra/database/defaults.ts) 中的 `defaultSetting`。
+- **默认设置**：新账号会插入 [../setting/defaults.ts](../setting/defaults.ts) 中的 `defaultSetting`。

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { AppMetaRepository } from '@/infra/database/app-meta.repository';
 import { type Database } from '@/types/api';
+import { AppMetaRepository } from '../app-meta/app-meta.repository';
 import { CollectRepository } from './collect.repository';
 
 /**

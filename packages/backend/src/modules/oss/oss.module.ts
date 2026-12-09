@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { AliOssModule } from '@/infra/ali-oss/ali-oss.module';
 import { AccountModule } from '../account/account.module';
 import { AccountService } from '../account/account.service';
 import { UtilModule } from '../util/util.module';
 import { UtilService } from '../util/util.service';
 import AliOssAdapter from './adapter/Ali/Impl';
+import { AliOssModule } from './clients/ali-oss/ali-oss.module';
+import { OssEventsModule } from './modules/events/oss-events.module';
 import { OSS_ADAPTER } from './oss.constants';
 import { OssController } from './oss.controller';
-import { OssEventsModule } from './oss-events.module';
 import { OssService } from './oss.service';
 
 /**

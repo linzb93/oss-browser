@@ -104,7 +104,7 @@ pnpm build:app -- --verbose
   `Contents/Resources/app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node`。
 - pnpm 用户需要在 `pnpm-workspace.yaml` 的 `allowBuilds` 中允许 `better-sqlite3`（已配置）。
 - 数据库文件位于 `<userData>/UserData/data.sqlite`；TypeORM 以 `synchronize: false` 运行，
-  启动时由 `DatabaseSchemaService` 在 `onModuleInit` 阶段执行 `infra/database/schema.ts` 的
+  启动时由 `DatabaseSchemaService` 在 `onModuleInit` 阶段执行 `src/database-schema.ts` 的
   `ensureBaseSchema`（全部是 `IF NOT EXISTS`，重复执行安全）。
 - 表结构变更走 `scripts/db-migrations/` 下的 Python 脚本，由 `scripts/db-migrate.py` 执行，
   执行记录写在数据库的 `_schema_migrations` 表；`git pull` 后由 husky 的 `post-merge` 钩子自动补跑新增脚本。

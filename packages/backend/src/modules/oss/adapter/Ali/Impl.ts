@@ -2,7 +2,7 @@ import { basename, join, extname } from 'node:path';
 import { Transform, type Readable } from 'node:stream';
 import { omit } from 'es-toolkit';
 import bytes from 'bytes';
-import { AliOssClient } from '@/infra/ali-oss';
+import { AliOssClient } from '../../clients/ali-oss';
 import fs from 'fs-extra';
 import pMap from 'p-map';
 import BaseOss from '../Base';
@@ -10,7 +10,7 @@ import { commonDirPrefix, toParentDir, toRelativePath } from '@/modules/util/dow
 import { FileItem } from '@/types/vo';
 import slash from 'slash';
 import { AppConstructorOptions } from '../../oss.dto';
-import { type OssAdapterDeps } from '../../oss-adapter';
+import { type OssAdapterDeps } from '../';
 
 type uploadProgressCallback = (data: { path: string; progress: number; size: number }) => void;
 

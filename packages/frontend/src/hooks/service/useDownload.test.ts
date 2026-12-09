@@ -124,7 +124,7 @@ describe('downloadTargets', () => {
 
     it('把对象 key 拼成逗号分隔的 paths 发起 IPC 请求', async () => {
         await downloadTargets(['photos/a.jpg', 'photos/b.jpg']);
-        expect(invoke).toHaveBeenCalledWith('oss:download', JSON.stringify({ paths: 'photos/a.jpg,photos/b.jpg' }));
+        expect(invoke).toHaveBeenCalledWith('oss/download', JSON.stringify({ paths: 'photos/a.jpg,photos/b.jpg' }));
         expect(downloading.value).toBe(true);
     });
 

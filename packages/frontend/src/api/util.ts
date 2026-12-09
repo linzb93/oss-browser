@@ -6,5 +6,5 @@ import { request } from '@/utils/request';
  * @returns {Promise<void>}
  */
 export function removeLocalFiles(paths: string[]): Promise<void> {
-    return request('util:remove-local-files', { paths });
+    return request('util/removeLocalFiles', { paths });
 }

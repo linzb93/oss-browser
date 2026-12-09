@@ -85,7 +85,7 @@ let removeEvt = () => {};
  * 开始上传文件
  */
 const startUpload = () => {
-    const { listener, removeListener } = request.send('oss:upload', {
+    const { listener, removeListener } = request.send('oss/upload', {
         prefix: fullPath.value,
         names: uploadingList.value.map((item) => item.path).join(','),
         type: 'file',

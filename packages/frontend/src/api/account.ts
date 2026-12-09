@@ -6,7 +6,7 @@ import type { AccountItem } from '@oss-browser/shared';
  * @returns {Promise<AccountItem[]>} 账号列表
  */
 export function getAccountList(): Promise<AccountItem[]> {
-    return request('account:get-list');
+    return request('account/getList');
 }
 /**
  * 删除账号
@@ -15,20 +15,20 @@ export function getAccountList(): Promise<AccountItem[]> {
  * @returns {Promise<void>}
  */
 export function removeAccount(data: { id: number }): Promise<void> {
-    return request('account:remove', data);
+    return request('account/remove', data);
 }
 
 export function getAppDefaultId(): Promise<number> {
-    return request('account:get-default-app-id');
+    return request('account/getDefaultAppId');
 }
 
 export function saveAccount(data: AccountItem): Promise<void> {
-    return request('account:save', data);
+    return request('account/save', data);
 }
 
 export function getCurrentAccount(): Promise<AccountItem> {
-    return request('account:get-current');
+    return request('account/getCurrent');
 }
 export function setAppDefaultId(params: { id: number }): Promise<void> {
-    return request('account:set-default-app-id', params);
+    return request('account/setDefaultAppId', params);
 }

@@ -13,7 +13,7 @@ import type {
  * @returns {Promise<GetOSSListResponse>} 文件列表分页结果
  */
 export function getOSSList(params: GetOSSListParams): Promise<GetOSSListResponse> {
-    return request('oss:get-list', params);
+    return request('oss/getList', params);
 }
 /**
  * 添加新目录或文件
@@ -21,7 +21,7 @@ export function getOSSList(params: GetOSSListParams): Promise<GetOSSListResponse
  * @returns {Promise<any>}
  */
 export const addDirectory = async (params: AddParams): Promise<any> => {
-    return request('oss:add-directory', params);
+    return request('oss/addDirectory', params);
 };
 /**
  * 删除文件或目录
@@ -30,7 +30,7 @@ export const addDirectory = async (params: AddParams): Promise<any> => {
  * @returns {Promise<any>}
  */
 export const deleteItem = async (data: { paths: string }): Promise<any> => {
-    return request('oss:delete', data);
+    return request('oss/delete', data);
 };
 
 /**
@@ -41,7 +41,7 @@ export const deleteItem = async (data: { paths: string }): Promise<any> => {
  * @returns {Promise<void>}
  */
 export const renameFile = (params: { source: string; target: string }): Promise<void> => {
-    return request('oss:rename', params, { showLoading: true });
+    return request('oss/rename', params, { showLoading: true });
 };
 
 /**
@@ -55,7 +55,7 @@ export const renameFile = (params: { source: string; target: string }): Promise<
 export const getBuckets = async (
     params: Pick<AccountItem, 'region' | 'accessKeyId' | 'accessKeySecret'>,
 ): Promise<BucketItem[]> => {
-    return request('oss:get-buckets', params);
+    return request('oss/getBuckets', params);
 };
 
 export const uploadFiles = (params: {
@@ -63,7 +63,7 @@ export const uploadFiles = (params: {
     names: string;
     type: string;
 }) => {
-    return request('oss:upload', params);
+    return request('oss/upload', params);
 };
 
 /**
@@ -75,5 +75,5 @@ export const uploadFiles = (params: {
  * @returns {Promise<void>}
  */
 export const copyOnlineFile = (params: { prefix: string; url: string; name?: string }): Promise<void> => {
-    return request('oss:copy-online-file', params, { showLoading: true });
+    return request('oss/copyOnlineFile', params, { showLoading: true });
 };

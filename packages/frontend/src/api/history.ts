@@ -6,7 +6,7 @@ import type { IHistroyResponse, IPageRequest } from '@oss-browser/shared';
  * @returns {Promise<IHistroyResponse>} 分页响应参数
  */
 export function getHistoryList(query: IPageRequest): Promise<IHistroyResponse> {
-    return request('history:get-list', query);
+    return request('history/getList', query);
 }
 /**
  * 删除上传历史记录
@@ -14,5 +14,5 @@ export function getHistoryList(query: IPageRequest): Promise<IHistroyResponse> {
  * @returns {Promise<void>}
  */
 export function removeHistory(ids: number[]): Promise<void> {
-    return request('history:remove', ids);
+    return request('history/remove', ids);
 }

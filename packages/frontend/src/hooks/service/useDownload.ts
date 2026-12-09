@@ -42,7 +42,7 @@ export const downloadTargets = async (targets: string | string[]) => {
     downloadFinished.value = false;
     downloading.value = true;
     try {
-        await request('oss:download', {
+        await request('oss/download', {
             paths: keys.join(','),
         });
     } catch (error) {

@@ -6,7 +6,7 @@ import type { SettingInfo } from '@oss-browser/shared';
  * @returns {Promise<SettingInfo>} 用户设置
  */
 export function getSetting(): Promise<SettingInfo> {
-    return request('setting:get');
+    return request('setting/get');
 }
 /**
  * 保存用户设置
@@ -14,7 +14,7 @@ export function getSetting(): Promise<SettingInfo> {
  * @returns {Promise<void>}
  */
 export function saveSetting(data: SettingInfo): Promise<void> {
-    return request('setting:save', data);
+    return request('setting/save', data);
 }
 /**
  * 设置默认首页地址
@@ -23,5 +23,5 @@ export function saveSetting(data: SettingInfo): Promise<void> {
  * @returns {Promise<void>}
  */
 export function setHome(data: { path: string }): Promise<void> {
-    return request('setting:set-home', data);
+    return request('setting/setHome', data);
 }

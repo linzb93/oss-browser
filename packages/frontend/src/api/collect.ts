@@ -6,7 +6,7 @@ import type { CollectItem } from '@oss-browser/shared';
  * @returns {Promise<CollectItem[]>} 收藏列表
  */
 export function getCollect(): Promise<CollectItem[]> {
-    return request('collect:get-list');
+    return request('collect/getList');
 }
 /**
  * 添加收藏路径
@@ -15,7 +15,7 @@ export function getCollect(): Promise<CollectItem[]> {
  * @returns {Promise<any>}
  */
 export function addCollect(data: { path: string }): Promise<any> {
-    return request('collect:add', data);
+    return request('collect/add', data);
 }
 /**
  * 设置收藏列表
@@ -23,5 +23,5 @@ export function addCollect(data: { path: string }): Promise<any> {
  * @returns {Promise<any>}
  */
 export function setCollect(list: CollectItem[]): Promise<any> {
-    return request('collect:set', list);
+    return request('collect/set', list);
 }

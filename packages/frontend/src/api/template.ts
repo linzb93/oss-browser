@@ -7,14 +7,14 @@ import type { TemplateItem } from '@oss-browser/shared';
  * @returns {Promise<TemplateItem>} 模板详情
  */
 export function getTemplateItem(data: { id: number }): Promise<TemplateItem> {
-    return request('template:get-detail', data);
+    return request('template/getDetail', data);
 }
 /**
  * 获取模板列表
  * @returns {Promise<Omit<TemplateItem, 'content'>[]>} 模板列表（不包含内容）
  */
 export function getTemplateList(): Promise<Omit<TemplateItem, 'content'>[]> {
-    return request('template:get-list');
+    return request('template/getList');
 }
 /**
  * 添加模板项
@@ -22,7 +22,7 @@ export function getTemplateList(): Promise<Omit<TemplateItem, 'content'>[]> {
  * @returns {Promise<void>}
  */
 export function addTemplateItem(data: Omit<TemplateItem, 'id'>): Promise<void> {
-    return request('template:add', data);
+    return request('template/add', data);
 }
 /**
  * 编辑模板项
@@ -30,7 +30,7 @@ export function addTemplateItem(data: Omit<TemplateItem, 'id'>): Promise<void> {
  * @returns {Promise<void>}
  */
 export function editTemplateItem(data: TemplateItem): Promise<void> {
-    return request('template:edit', data);
+    return request('template/edit', data);
 }
 /**
  * 删除模板项
@@ -39,7 +39,7 @@ export function editTemplateItem(data: TemplateItem): Promise<void> {
  * @returns {Promise<void>}
  */
 export function removeTemplateItem(data: { id: number }): Promise<void> {
-    return request('template:remove', data);
+    return request('template/remove', data);
 }
 /**
  * 复制模板内容（例如CSS样式）
@@ -50,5 +50,5 @@ export function removeTemplateItem(data: { id: number }): Promise<void> {
  * @returns {Promise<void>}
  */
 export function copyTemplate(data: { width: number; height: number; url: string }): Promise<void> {
-    return request('template:copy', data);
+    return request('template/copy', data);
 }

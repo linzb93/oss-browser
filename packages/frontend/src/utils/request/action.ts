@@ -6,7 +6,7 @@ export const requestActions = {
      * @param {string} text 复制的文本
      */
     copy(text: string) {
-        request('util:copy', {
+        request('util/copy', {
             content: text,
         });
         ElMessage.success('复制成功');
@@ -17,7 +17,7 @@ export const requestActions = {
      * @param url 网址或者本地文件地址
      */
     open(type: 'vscode' | 'path' | 'web', url: string) {
-        request('util:open', {
+        request('util/open', {
             type,
             url,
         });

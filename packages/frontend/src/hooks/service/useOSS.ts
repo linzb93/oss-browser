@@ -68,7 +68,7 @@ const getOSSList = async (direction: 'reset' | 'next' | 'prev' = 'reset') => {
         currentPage.value = data.page;
         hasNext.value = data.hasNext;
         hasPrev.value = data.hasPrev;
-        request('oss:set-current-path', { path: fullPath.value });
+        request('oss/setCurrentPath', { path: fullPath.value });
     } catch (error) {
         ElMessage.error('接口故障，请稍后再试');
     } finally {
@@ -170,7 +170,7 @@ export async function deleteItem(item: TableItem) {
  * @param {FileTarget} item - 列表项
  */
 export const copyFile = async (item: FileTarget) => {
-    await request('oss:copy', {
+    await request('oss/copy', {
         name: item.name,
         path: item.path,
     });

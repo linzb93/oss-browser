@@ -5,13 +5,12 @@ import bytes from 'bytes';
 import { AliOssClient } from '@/infra/ali-oss';
 import fs from 'fs-extra';
 import pMap from 'p-map';
-import * as accountService from '@/modules/account/account.service';
 import BaseOss from '../Base';
-import * as utilService from '@/modules/util/util.service';
 import { commonDirPrefix, toParentDir, toRelativePath } from '@/modules/util/download';
 import { FileItem } from '@/types/vo';
 import slash from 'slash';
 import { AppConstructorOptions } from '../../oss.dto';
+import { type OssAdapterDeps } from '../../oss-adapter';
 
 type uploadProgressCallback = (data: { path: string; progress: number; size: number }) => void;
 
@@ -56,12 +55,12 @@ export default class extends BaseOss {
      */
     private currentPage: number = 0;
 
-    constructor(options: AppConstructorOptions) {
+    constructor(options: AppConstructorOptions, private readonly deps: OssAdapterDeps) {
         super(options);
         this.sizeBoundary = options.sizeBoundary;
     }
     async init() {
-        const account = await accountService.getCurrentAccount();
+        const account = await this.deps.accountService.getCurrentAccount();
         if (!account.id) {
             throw new Error('Account not found');
         }
@@ -308,7 +307,7 @@ export default class extends BaseOss {
      * @param paths oss 对象 key，多个用逗号分隔；目录以 / 结尾
      */
     async download(paths: string) {
-        const account = await accountService.getCurrentAccount();
+        const account = await this.deps.accountService.getCurrentAccount();
         if (!account.id) {
             throw new Error('Account not found');
         }
@@ -335,7 +334,7 @@ export default class extends BaseOss {
             // 逐个路径段编码，兼容文件名里的空格、中文与 # 等字符
             url: `${domain}/${key.split('/').map(encodeURIComponent).join('/')}`,
         }));
-        await utilService.download(targets);
+        await this.deps.utilService.download(targets);
     }
     addUploadListener(callback: uploadProgressCallback): void {
         this.uploadCallback = callback;

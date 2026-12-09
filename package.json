@@ -32,10 +32,9 @@
         "lint": "npm run lint:dpdm && npm run lint:code",
         "lint:code": "eslint .",
         "lint:fix": "eslint . --fix",
-        "lint:dpdm": "dpdm -T --tsconfig ./packages/backend/tsconfig.json --no-tree --no-warning --exit-code circular:1 packages/backend/src/bootstrap/index.ts",
+        "lint:dpdm": "dpdm -T --tsconfig ./packages/backend/tsconfig.json --no-tree --no-warning --exit-code circular:1 packages/backend/src/main.ts",
         "lint:dpdm-fe": "dpdm -T --tsconfig ./packages/frontend/tsconfig.json --no-tree --no-warning --exit-code circular:1 packages/frontend/src/main.ts",
         "test": "npm run test --prefix packages/frontend && npm run test --prefix packages/backend",
-        "release": "standard-version",
         "prepare": "husky",
         "postinstall": "electron-builder install-app-deps",
         "rebuild:electron": "electron-builder install-app-deps"
@@ -62,7 +61,6 @@
         "globals": "^16.5.0",
         "husky": "^9.0.11",
         "rcedit": "^5.0.1",
-        "standard-version": "^9.5.0",
         "typescript": "^6.0.3",
         "vue-tsc": "^3.3.3"
     }

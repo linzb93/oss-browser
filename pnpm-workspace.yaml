@@ -1,8 +1,15 @@
 packages:
   - 'packages/*'
 
+# 根 package.json 用 `"@oss-browser/backend": "^5.0.0"` 依赖工作区内的子包，
+# pnpm 10+ 默认不再把 workspace 包链接给版本号依赖（只认 `workspace:` 协议），
+# 不打开这个开关会去 registry 找 `@oss-browser/backend` 并 404。
+linkWorkspacePackages: true
+
 allowBuilds:
   '@parcel/watcher': true
+  # @swc/core 安装时需要链接平台原生二进制（主进程的 decorator metadata 由它生成）
+  '@swc/core': true
   better-sqlite3: true
   electron: true
   electron-winstaller: true

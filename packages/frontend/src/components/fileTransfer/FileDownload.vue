@@ -1,18 +1,6 @@
 <template>
     <div>
         <div v-if="downloadSummary.total" class="ctrl-bar flexalign-center">
-            <el-progress
-                class="flexitem-1"
-                :percentage="downloadSummary.percent"
-                :stroke-width="12"
-                :text-inside="true"
-            />
-            <span class="ml10 ws-nowrap">
-                已完成 {{ downloadSummary.finished }}/{{ downloadSummary.total }}
-            </span>
-            <el-text v-if="downloadSummary.failed" type="danger" class="ml10">
-                失败 {{ downloadSummary.failed }}
-            </el-text>
             <el-button
                 class="ml10"
                 type="primary"
@@ -20,6 +8,13 @@
                 @click="requestActions.open('path', downloadSavedPath)"
                 >打开文件夹</el-button
             >
+            <span class="ml10 ws-nowrap">
+                已完成 {{ downloadSummary.finished }}/{{ downloadSummary.total }}
+            </span>
+            <el-text v-if="downloadSummary.failed" type="danger" class="ml10">
+                失败 {{ downloadSummary.failed }}
+            </el-text>
+            
         </div>
         <el-empty v-if="!downloadingList.length" description="暂无下载任务" />
         <template v-else>
@@ -52,16 +47,6 @@
                 <el-table-column label="进度" width="70">
                     <template #default="scope">{{ Math.round(scope.row.progress) }}%</template>
                 </el-table-column>
-                <el-table-column label="操作" width="90">
-                    <template #default="scope">
-                        <el-link
-                            type="primary"
-                            underline="never"
-                            @click="requestActions.copy(`${currentAccount.domain}/${scope.row.key}`)"
-                            >复制地址</el-link
-                        >
-                    </template>
-                </el-table-column>
             </el-table>
             <div v-if="downloadSummary.truncated" class="tips">文件较多，仅展示前 200 条</div>
         </template>
@@ -76,7 +61,6 @@ import { getSize } from '@/utils/size';
 import { useAccount } from '@/hooks/service/useAccount';
 import { useDownload } from '@/hooks/service/useDownload';
 
-const { currentAccount } = useAccount();
 const { downloadingList, downloadSavedPath, downloadSummary } = useDownload();
 </script>
 <style lang="scss" scoped>

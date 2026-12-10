@@ -62,7 +62,6 @@ export class ContextMenuService implements OnApplicationBootstrap {
                 y: params.y + 15,
             });
         });
-        this.logger.log('右键菜单已就绪');
     }
 
     /**

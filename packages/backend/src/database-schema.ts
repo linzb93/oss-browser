@@ -1,7 +1,6 @@
 import { Injectable, Logger, type OnModuleInit } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { type DataSource } from 'typeorm';
-import { dbPath } from './shared/constants/path';
 
 /**
  * 基础表结构：应用启动时保证这些表存在（新装机器 / 删库后重建用）。
@@ -120,6 +119,5 @@ export class DatabaseSchemaService implements OnModuleInit {
      */
     async onModuleInit(): Promise<void> {
         await ensureBaseSchema(this.dataSource);
-        this.logger.log(`SQLite 已就绪：${dbPath}`);
     }
 }

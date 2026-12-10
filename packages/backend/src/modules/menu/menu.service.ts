@@ -22,7 +22,6 @@ export class MenuService implements OnApplicationBootstrap {
     onApplicationBootstrap(): void {
         const win = this.windowService.getWindow();
         Menu.setApplicationMenu(this.buildMenu(win));
-        this.logger.log('应用菜单已就绪');
     }
 
     /**

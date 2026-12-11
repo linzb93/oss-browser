@@ -40,7 +40,8 @@
         "rebuild:electron": "electron-builder install-app-deps"
     },
     "dependencies": {
-        "@oss-browser/backend": "^5.0.0"
+        "@oss-browser/backend": "^5.0.0",
+        "lint-staged": "^17.7.0"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.2.3",
@@ -50,8 +51,8 @@
         "@types/node": "^22.0.0",
         "@typescript-eslint/eslint-plugin": "^8.49.0",
         "@typescript-eslint/parser": "^8.49.0",
-        "dpdm": "^3.13.1",
         "dotenv": "^16.0.1",
+        "dpdm": "^3.13.1",
         "electron": "^42.1.0",
         "electron-builder": "^26.15.3",
         "eslint": "^9.39.1",

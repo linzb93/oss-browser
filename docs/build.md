@@ -36,8 +36,9 @@ pnpm report           # 构建渲染进程并生成体积分析报告 stats.rend
 pnpm typecheck        # 三个包分别执行 typecheck
 pnpm tsc              # 等价于 typecheck
 pnpm lint             # dpdm 循环依赖检查 + eslint
-pnpm lint:fix         # eslint --fix
-pnpm check            # typecheck + eslint --fix（pre-commit 会执行）
+pnpm lint:fix         # eslint --fix（全量，带 --cache）
+pnpm lint:staged      # 只对暂存文件跑 eslint --fix（pre-commit 会执行）
+pnpm check            # typecheck + eslint --fix（全量，提交前手动自检用）
 pnpm test             # 前端 + 后端各跑一次 vitest run
 pnpm rebuild:electron # electron-builder install-app-deps（重建原生模块）
 ```
@@ -180,15 +181,20 @@ spawn(electronBin, [ROOT], {
 
 ## 7. 代码规范与提交
 
-- 规范由 `eslint.config.js`（ESLint 9 flat config）统一负责，已不再使用 oxlint / oxfmt / prettier / lint-staged；
-  缩进保持 **4 空格 + 分号**，与仓库现有代码一致
+- 规范由 `eslint.config.js`（ESLint 9 flat config）统一负责，不使用 prettier（格式化规则由
+  `@stylistic/*` 承担），缩进保持 **4 空格 + 分号**，与仓库现有代码一致
+- `eslint.config.js` 里 `projectService` 刻意关闭：当前只启用 `flat/recommended` 这类语法级规则，
+  不需要 TypeScript 类型信息，而开启后每次 lint 会为文件所属 tsconfig 建 program（单文件约 +5s、
+  全量约 +12s）。将来启用 `recommendedTypeChecked` 时再打开
 - `.vue` 的排版类规则（`vue/html-indent`、`vue/max-attributes-per-line`、`vue/block-order` 等）被显式关闭，
   因为现有组件是「template 在前 + 4 空格 + 单行多属性」的手写风格，开启后会让 `eslint --fix` 大面积重排模板
 - 渲染层有 `no-restricted-imports` 规则：`packages/frontend/src/**` 不允许直接 import `electron`，
   必须通过 `request` 层调用 IPC
 - 提交信息由 commitlint 校验（`feat: xxx` / `fix: xxx`，配置见 `commitlint.config.js`）
-- husky 钩子：
-    - `pre-commit`：`npm run check`（typecheck + eslint --fix）
+- husky 钩子（按「提交要快、推送要全」拆开）：
+    - `pre-commit`：`npx --no -- lint-staged`，只对暂存文件执行 `eslint --fix --cache`
+      （配置见 `.lintstagedrc.json`），通常 2~3s
+    - `pre-push`：`npm run typecheck`，类型检查是整工程级的、无法按文件增量，放在推送前跑一次（约 20s）
     - `commit-msg`：commitlint
     - `post-merge`：`python scripts/db-migrate.py`（补跑新增的数据库迁移脚本，失败只提示不阻断）
 

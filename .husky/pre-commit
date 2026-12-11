@@ -1,1 +1,3 @@
-npm run check
+# 只对本次暂存的文件做 eslint --fix（配置见 .lintstagedrc.json），
+# 不再全量 `eslint . --fix`；类型检查依赖整个工程，已移到 pre-push。
+npx --no -- lint-staged

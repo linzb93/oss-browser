@@ -41,5 +41,7 @@ secret.json
 __pycache__/
 *.pyc
 tsconfig.node.tsbuildinfo
+# eslint --cache 的缓存（lint-staged / lint:fix 共用）
+.eslintcache
 # 体积分析报告（npm run build:report）
 stats.*.html

@@ -1,5 +1,3 @@
 {
-    "*.{js,mjs,vue}": ["eslint --fix", "prettier --write"],
-    "*.{css,scss,sass,less}": ["prettier --write"],
-    "*.{json,md}": ["prettier --write"]
+    "**/*.{js,mjs,cjs,ts,mts,cts,tsx,vue}": ["eslint --fix --cache"]
 }

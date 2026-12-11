@@ -44,9 +44,18 @@ const tsConfigs = tsPlugin.configs['flat/recommended'].map((config) => ({
             ecmaVersion: 'latest',
             sourceType: 'module',
             extraFileExtensions: ['.vue'],
-            // monorepo：每个子项目都有自己的 tsconfig.json，
-            // 用 projectService 让 typescript-eslint 自动为每个文件找到最近的 tsconfig。
-            projectService: true,
+            // 这里刻意 **不开** projectService。
+            //
+            // 当前使用的是 `flat/recommended`（非类型检查预设），启用的规则全部是
+            // 语法级规则，不需要 TypeScript 的 program/类型信息；而打开 projectService
+            // 会让 typescript-eslint 为每个被 lint 文件所属的 tsconfig 构建一次 program，
+            // 实测单个文件多花约 5s、全量 `eslint .` 多花约 12s（18.7s → 6.5s，
+            // 且两种配置的 lint 输出逐字节一致）。
+            //
+            // 将来若要启用 `recommendedTypeChecked` 等需要类型信息的规则，再把
+            // projectService 打开，并配合 `tsconfigRootDir` 让它在 monorepo 里
+            // 为每个文件找到最近的 tsconfig。
+            projectService: false,
             tsconfigRootDir: __dirname,
         },
     },

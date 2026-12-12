@@ -9,14 +9,6 @@ import { type DataSource } from 'typeorm';
  * - `synchronize: false`，TypeORM 不会自动建表；
  * - 打包安装到新电脑后不会执行 git 钩子，所以建表必须由应用自己完成；
  * - 所有语句都是 `IF NOT EXISTS`，对已有数据库是空操作，重复执行安全。
- *
- * 与迁移脚本的关系：
- * - 这里只负责「首次建出完整的基础结构」，后续的加列 / 改数据仍然走
- *   `scripts/db-migrations/` 下的 python 脚本（见 .agents/skills/db-migration-python）；
- * - `scripts/db-migrations/20261201-180000-init-schema.py` 是首次建表时的结构快照，
- *   它之后的结构变更由新脚本承担（例如
- *   `20261202-094101-unify-id-auto-increment.py` 把 collect / history / setting / template
- *   的 id 统一改成自增主键），已有数据库由那些脚本升级，本文件不需要回头改它们。
  */
 export const BASE_SCHEMA_STATEMENTS: readonly string[] = [
     `CREATE TABLE IF NOT EXISTS "account" (
